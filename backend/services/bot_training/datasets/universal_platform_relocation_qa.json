@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Are you willing to relocate to Bengaluru, Pune, Hyderabad, or Mumbai?",
+    "answer": "Yes, I am fully open to relocating to all major Indian tech hubs.",
+    "field_type": "radio",
+    "category": "relocation"
+  },
+  {
+    "question_text": "Would you require company relocation assistance or a travel stipend?",
+    "answer": "Relocation assistance is appreciated but I am flexible and ready to move.",
+    "field_type": "text",
+    "category": "relocation"
+  }
+]
