@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Do you have a dedicated distraction-free workspace for remote work?",
+    "answer": "Yes, I maintain an ergonomic, quiet home office setup suitable for remote work.",
+    "field_type": "radio",
+    "category": "indeed_screening"
+  },
+  {
+    "question_text": "What operating systems are you comfortable developing on?",
+    "answer": "Linux (Ubuntu/Debian), Windows, and macOS.",
+    "field_type": "text",
+    "category": "indeed_screening"
+  }
+]
