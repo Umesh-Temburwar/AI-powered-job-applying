@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "How do you approach learning a new programming language or framework on the job?",
+    "answer": "I read official documentation, build a proof-of-concept project, and apply best practices rapidly.",
+    "field_type": "textarea",
+    "category": "soft_skills"
+  },
+  {
+    "question_text": "Describe a scenario where you received constructive feedback on your code.",
+    "answer": "I welcomed senior review comments on test coverage and refactored the module with modular patterns.",
+    "field_type": "textarea",
+    "category": "soft_skills"
+  }
+]
