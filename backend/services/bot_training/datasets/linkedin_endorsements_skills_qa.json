@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "LinkedIn: What are your top 3 endorsed technical competencies?",
+    "answer": "{{primary_skills}}",
+    "field_type": "text",
+    "category": "linkedin_screening"
+  },
+  {
+    "question_text": "LinkedIn: Have you completed hands-on technical skill assessments?",
+    "answer": "Yes, verified across full-stack production projects and GitHub repositories.",
+    "field_type": "radio",
+    "category": "linkedin_screening"
+  }
+]
