@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Will you now or in the future require visa sponsorship for employment?",
+    "answer": "No",
+    "field_type": "radio",
+    "category": "linkedin_screening"
+  },
+  {
+    "question_text": "What is your country of permanent citizenship and residence?",
+    "answer": "India",
+    "field_type": "text",
+    "category": "linkedin_screening"
+  }
+]
