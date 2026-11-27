@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Cutshort: What role are you targeting and what is your notice period?",
+    "answer": "Software Engineer / Full Stack Developer | Available: {{notice_period}}",
+    "field_type": "text",
+    "category": "cutshort_screening"
+  },
+  {
+    "question_text": "Cutshort: What are your key technologies and tools?",
+    "answer": "{{primary_skills}}",
+    "field_type": "text",
+    "category": "cutshort_screening"
+  }
+]
