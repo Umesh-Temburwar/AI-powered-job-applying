@@ -27,7 +27,8 @@ export type PlatformName =
   | 'Foundit'
   | 'Shine'
   | 'TimesJobs'
-  | 'Wellfound';
+  | 'Wellfound'
+  | 'Cutshort';
 
 export type EmploymentType = 'Full-time' | 'Part-time' | 'Internship' | 'Contract';
 export type ExperienceLevel = 'Fresher / Entry Level' | '1-3 Years' | '3-5 Years' | '5+ Years';

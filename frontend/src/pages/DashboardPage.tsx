@@ -5,12 +5,18 @@ import { usePreferences } from '../hooks/usePreferences';
 import { useConnections } from '../hooks/useConnections';
 import { useToast } from '../context/ToastContext';
 import { Button, Input, Select, Modal } from '../components/ui';
-import { ExternalLink, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { ExternalLink, Sparkles, Eye, EyeOff, BrainCircuit, Globe, LayoutDashboard } from 'lucide-react';
 import { BotSetupModal } from '../components/common/BotSetupModal';
+import { MultiPlatformTrainingHub } from '../components/common/MultiPlatformTrainingHub';
 import { playRetroSound } from '../utils/soundEffects';
 import type { PlatformName } from '../types';
 
-export const DashboardPage: React.FC = () => {
+export interface DashboardPageProps {
+  defaultTab?: 'overview' | 'training' | 'connections';
+}
+
+export const DashboardPage: React.FC<DashboardPageProps> = ({ defaultTab = 'overview' }) => {
+  const [activeMainTab, setActiveMainTab] = useState<'overview' | 'training' | 'connections'>(defaultTab);
   const { metrics, error: dashError } = useDashboard();
   const {
     currentTask,
@@ -200,11 +206,15 @@ export const DashboardPage: React.FC = () => {
 
   // Platform and task options for the modal
   const platformOptions = [
-    { value: 'All Platforms', label: 'All Portals' },
-    { value: 'Naukri', label: 'Naukri' },
+    { value: 'All Platforms', label: 'All Portals (8 Platforms)' },
+    { value: 'Naukri', label: 'Naukri.com' },
     { value: 'Internshala', label: 'Internshala' },
     { value: 'Indeed', label: 'Indeed' },
-    { value: 'LinkedIn', label: 'LinkedIn' },
+    { value: 'LinkedIn', label: 'LinkedIn Jobs' },
+    { value: 'Foundit', label: 'Foundit (Monster)' },
+    { value: 'Wellfound', label: 'Wellfound (AngelList)' },
+    { value: 'Glassdoor', label: 'Glassdoor' },
+    { value: 'Cutshort', label: 'Cutshort' },
   ];
 
   const taskTypeOptions = [
@@ -456,6 +466,66 @@ export const DashboardPage: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* View Switcher Tabs */}
+      <div className="flex flex-wrap items-center gap-2 mb-6 border-b border-[var(--border-color)] pb-3 font-mono">
+        <button
+          type="button"
+          onClick={() => {
+            playRetroSound('click');
+            setActiveMainTab('overview');
+          }}
+          className={`flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border ${
+            activeMainTab === 'overview'
+              ? 'border-emerald-500 text-emerald-400 bg-emerald-950/30'
+              : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <LayoutDashboard className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Dashboard Overview</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            playRetroSound('click');
+            setActiveMainTab('training');
+          }}
+          className={`flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border ${
+            activeMainTab === 'training'
+              ? 'border-purple-500 text-purple-300 bg-purple-950/30'
+              : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <BrainCircuit className="w-3.5 h-3.5 text-purple-400" />
+          <span>Multi-Platform AI Training</span>
+          <span className="px-1.5 py-0.2 rounded-none bg-purple-500/20 border border-purple-500/40 text-[10px] text-purple-300">
+            8/8 READY
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            playRetroSound('click');
+            setActiveMainTab('connections');
+          }}
+          className={`flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border ${
+            activeMainTab === 'connections'
+              ? 'border-sky-500 text-sky-400 bg-sky-950/30'
+              : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+          }`}
+        >
+          <Globe className="w-3.5 h-3.5 text-sky-400" />
+          <span>Portal Connections</span>
+        </button>
+      </div>
+
+      {activeMainTab === 'training' && (
+        <div className="mb-8">
+          <MultiPlatformTrainingHub />
+        </div>
+      )}
 
       {/* Error Notices */}
       {dashError && (

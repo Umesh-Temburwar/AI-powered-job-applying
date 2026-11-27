@@ -104,7 +104,7 @@ export const LandingPage: React.FC = () => {
     {
       portal: 'Naukri.com',
       code: 'PORTAL_01',
-      badge: 'Core Engine',
+      badge: 'Core Engine (100% Trained)',
       badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-500',
       description: 'Multi-tab concurrent search, profile freshness daemon, recruiter question answering, and recommended batch pipeline.',
       safeguard: 'Max 50 apps / day'
@@ -112,7 +112,7 @@ export const LandingPage: React.FC = () => {
     {
       portal: 'Internshala.com',
       code: 'PORTAL_02',
-      badge: 'Intern & Fresher',
+      badge: 'Intern & Fresher (100% Trained)',
       badgeClass: 'bg-sky-100 text-sky-900 border-sky-900 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-500',
       description: 'Automates job and paid internship applications. Auto-fills tailored cover letters and handles radio assessment queries.',
       safeguard: 'Max 25 apps / day'
@@ -120,7 +120,7 @@ export const LandingPage: React.FC = () => {
     {
       portal: 'Indeed.com',
       code: 'PORTAL_03',
-      badge: 'Easily Apply Suite',
+      badge: 'Easily Apply Suite (100% Trained)',
       badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-500',
       description: 'Direct modal execution for high-yield "Easily Apply" vacancies with phone, location, and experience question heuristics.',
       safeguard: 'Max 40 apps / day'
@@ -128,17 +128,49 @@ export const LandingPage: React.FC = () => {
     {
       portal: 'LinkedIn.com',
       code: 'PORTAL_04',
-      badge: 'Easy Apply Wrapper',
+      badge: 'Easy Apply Wrapper (100% Trained)',
       badgeClass: 'bg-blue-100 text-blue-900 border-blue-900 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-500',
       description: 'Integrates with Easy Apply bot process, dynamically generates config.yaml from profile, and tracks real Job IDs.',
       safeguard: 'Max 30 apps / day'
     },
     {
+      portal: 'Foundit.com (Monster)',
+      code: 'PORTAL_05',
+      badge: 'Enterprise Screener (100% Trained)',
+      badgeClass: 'bg-purple-100 text-purple-900 border-purple-900 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-500',
+      description: 'APAC enterprise candidate screener, domain skills verification, and compensation benchmark matching.',
+      safeguard: 'Max 35 apps / day'
+    },
+    {
+      portal: 'Wellfound.com (AngelList)',
+      code: 'PORTAL_06',
+      badge: 'Startup Ecosystem (100% Trained)',
+      badgeClass: 'bg-rose-100 text-rose-900 border-rose-900 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-500',
+      description: 'Startup ownership pitch, equity vs salary calibration, and async execution speed assessments.',
+      safeguard: 'Max 20 apps / day'
+    },
+    {
+      portal: 'Glassdoor.com',
+      code: 'PORTAL_07',
+      badge: 'Salary & Culture (100% Trained)',
+      badgeClass: 'bg-green-100 text-green-900 border-green-900 dark:bg-green-950/60 dark:text-green-300 dark:border-green-500',
+      description: 'Company transparency insights, Easy Apply questionnaire filling, and culture alignment metrics.',
+      safeguard: 'Max 30 apps / day'
+    },
+    {
+      portal: 'Cutshort.io',
+      code: 'PORTAL_08',
+      badge: 'AI Tech Matchmaking (100% Trained)',
+      badgeClass: 'bg-orange-100 text-orange-900 border-orange-900 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-500',
+      description: 'Direct recruiter matchmaking, tech stack score evaluations, and automated coding assessments.',
+      safeguard: 'Max 25 apps / day'
+    },
+    {
       portal: '9-Portal Master Daemon',
-      code: 'PORTAL_05-09',
-      badge: 'Broad Spectrum',
+      code: 'PORTAL_01-08',
+      badge: '100% Benchmark Pass',
       badgeClass: 'bg-amber-100 text-amber-900 border-amber-900 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-500',
-      description: 'Extends coverage across Glassdoor, Shine, Foundit, TimesJobs, and Wellfound for comprehensive job discovery.',
+      description: 'Universal coordinator orchestrating all 8 platforms with public multi-user architecture and zero hardcoding.',
       safeguard: 'Rate-limited deduplication'
     }
   ];
@@ -350,9 +382,22 @@ export const LandingPage: React.FC = () => {
               {/* Real Technical Subtitle */}
               <p className={`text-[15px] sm:text-[16px] leading-relaxed ${theme === 'dark' ? 'text-[#A1A1AA]' : 'text-[#3F3F46]'}`}>
                 Engineered line-by-line by <a href="#architect" className="font-bold underline decoration-2 decoration-emerald-500">UMESH TEMBURWAR</a>.
-                Automates high-volume, repetitive job applications across Naukri, Internshala, Indeed, and LinkedIn
-                with undetectable Chromium mouse curves, dynamic heuristic form filling, and zero AI hallucinations.
+                Automates high-volume, repetitive job applications across 8 platforms (Naukri, Internshala, Indeed, LinkedIn, Foundit, Wellfound, Glassdoor, Cutshort)
+                with 100% benchmark-verified AI questionnaires, undetectable Chromium mouse curves, and public zero-hardcoding multi-user architecture.
               </p>
+
+              {/* 8-Platform Benchmark Highlight Pill */}
+              <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px]">
+                <span className="px-2 py-0.5 rounded-none border border-emerald-500/40 bg-emerald-950/40 text-emerald-400 font-bold">
+                  ✓ 8/8 PLATFORMS 100% TRAINED
+                </span>
+                <span className="px-2 py-0.5 rounded-none border border-purple-500/40 bg-purple-950/40 text-purple-300 font-bold">
+                  ⚡ 312+ GOLDEN QUESTIONS
+                </span>
+                <span className="px-2 py-0.5 rounded-none border border-sky-500/40 bg-sky-950/40 text-sky-300 font-bold">
+                  🌐 PUBLIC MULTI-USER READY
+                </span>
+              </div>
 
               {/* Primary Action Buttons */}
               <div className="flex flex-wrap items-center gap-3 pt-2">

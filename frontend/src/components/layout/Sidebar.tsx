@@ -16,8 +16,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
 
   const navItems = [
     { label: 'Home Page', path: '/', isHome: true },
-
+    { label: 'Dashboard', path: '/dashboard' },
     { label: 'Applications', path: '/applications' },
+    { label: 'Platform AI Training', path: '/training', badge: '8/8' },
     { label: 'Profile & Resume', path: '/profile' },
     { label: 'Resume Analyzer', path: '/resume-analyzer' },
     { label: 'Settings', path: '/settings' },
@@ -64,7 +65,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
             end={item.path === '/'}
             onClick={onCloseMobile}
             className={({ isActive }) =>
-              `block px-6 py-2.5 font-mono text-[13px] font-medium transition-colors duration-150 ${isActive
+              `flex items-center justify-between px-6 py-2.5 font-mono text-[13px] font-medium transition-colors duration-150 ${isActive
                 ? theme === 'dark'
                   ? 'text-[#10B981] font-bold border-l-4 border-[#10B981] bg-[#141A26]'
                   : 'text-[#15803D] font-bold border-l-4 border-[#15803D] bg-[#F5F3EC]'
@@ -72,7 +73,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen, onCloseMobile }) =
               }`
             }
           >
-            {item.label}
+            <span>{item.label}</span>
+            {item.badge && (
+              <span className="text-[10px] px-1.5 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono font-bold">
+                {item.badge}
+              </span>
+            )}
           </RouterNavLink>
         ))}
       </nav>

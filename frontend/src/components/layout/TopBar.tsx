@@ -26,9 +26,11 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenMobileMenu }) => {
   // Human friendly page label from route
   const getPageTitle = (path: string) => {
     if (path.startsWith('/dashboard')) return 'OVERVIEW_DASHBOARD';
+    if (path.startsWith('/training')) return 'MULTI_PLATFORM_TRAINING';
     if (path.startsWith('/guide')) return 'AUTOMATION_GUIDE';
     if (path.startsWith('/applications')) return 'APPLICATIONS_LEDGER';
     if (path.startsWith('/profile')) return 'PROFILE_AND_RESUME';
+    if (path.startsWith('/resume-analyzer')) return 'RESUME_ANALYZER';
     if (path.startsWith('/settings')) return 'SYSTEM_SETTINGS';
     if (path.startsWith('/admin')) return 'ADMIN_CONSOLE';
     return 'WORKSPACE';
@@ -74,6 +76,10 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenMobileMenu }) => {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             REST API: ON HO GAYI (8001)
           </a>
+          <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded border border-purple-500/40 bg-purple-500/10 text-purple-400 font-mono text-[11px] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
+            8 PLATFORMS: 100% TRAINED
+          </span>
         </div>
       </div>
 

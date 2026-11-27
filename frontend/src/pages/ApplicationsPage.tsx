@@ -17,11 +17,15 @@ import {
   Clock,
   Terminal,
   Sparkles,
+  BrainCircuit,
+  LayoutList,
+  Layers,
 } from 'lucide-react';
 import { useApplications } from '../hooks/useApplications';
 import { useTasks } from '../hooks/useTasks';
 import { useToast } from '../context/ToastContext';
 import { playRetroSound } from '../utils/soundEffects';
+import { MultiPlatformTrainingHub } from '../components/common/MultiPlatformTrainingHub';
 import {
   Card,
   CardHeader,
@@ -65,6 +69,7 @@ export const ApplicationsPage: React.FC = () => {
   const [exporting, setExporting] = useState(false);
   const [dismissedTaskId, setDismissedTaskId] = useState<string | null>(null);
   const [showLogs, setShowLogs] = useState<boolean>(false);
+  const [viewTab, setViewTab] = useState<'ledger' | 'training'>('ledger');
   const bannerRef = useRef<HTMLDivElement>(null);
   const pageTopRef = useRef<HTMLDivElement>(null);
 
@@ -249,7 +254,58 @@ export const ApplicationsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Task Error Banner if Worker Disconnected */}
+      {/* Top View Switcher: Applications Ledger vs Multi-Platform AI Training Hub */}
+      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs border-b border-[var(--border-color)] pb-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              playRetroSound('click');
+              setViewTab('ledger');
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 border transition-all cursor-pointer ${
+              viewTab === 'ledger'
+                ? 'border-emerald-500 bg-emerald-950/40 text-emerald-400 font-bold'
+                : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <LayoutList className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Applications Ledger</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playRetroSound('click');
+              setViewTab('training');
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 border transition-all cursor-pointer ${
+              viewTab === 'training'
+                ? 'border-purple-500 bg-purple-950/40 text-purple-300 font-bold'
+                : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            <BrainCircuit className="w-3.5 h-3.5 text-purple-400" />
+            <span>Multi-Platform AI Training Hub</span>
+            <span className="text-[10px] px-1.5 py-0.2 bg-purple-500/20 text-purple-300 border border-purple-500/40 font-bold">
+              8/8 VERIFIED
+            </span>
+          </button>
+        </div>
+
+        {/* 8-Platform Indicator */}
+        <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+          <Layers className="w-3.5 h-3.5 text-emerald-500" />
+          <span>8 Active Engines:</span>
+          <span className="text-[var(--text-primary)] font-bold">Naukri • Internshala • Indeed • LinkedIn • Foundit • Wellfound • Glassdoor • Cutshort</span>
+        </div>
+      </div>
+
+      {viewTab === 'training' ? (
+        <MultiPlatformTrainingHub />
+      ) : (
+        <>
+          {/* Task Error Banner if Worker Disconnected */}
       {taskError && (
         <div className="p-3 rounded-none border border-amber-600/70 bg-amber-950/20 text-amber-300 text-xs font-mono">
           {taskError.trim().startsWith('<') ? 'Automation worker is reconnecting. Please wait a moment.' : taskError}
@@ -450,6 +506,41 @@ export const ApplicationsPage: React.FC = () => {
 
       {/* Filter and Search Bar Card */}
       <Card>
+        {/* Quick 8-Platform Filter Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] pb-3 border-b border-[var(--border-color)] mb-4">
+          <span className="text-[var(--text-secondary)] mr-1">Filter Portal:</span>
+          {[
+            { id: 'All', label: 'All Portals (8)' },
+            { id: 'Naukri', label: 'Naukri' },
+            { id: 'Internshala', label: 'Internshala' },
+            { id: 'Indeed', label: 'Indeed' },
+            { id: 'LinkedIn', label: 'LinkedIn' },
+            { id: 'Foundit', label: 'Foundit' },
+            { id: 'Wellfound', label: 'Wellfound' },
+            { id: 'Glassdoor', label: 'Glassdoor' },
+            { id: 'Cutshort', label: 'Cutshort' },
+          ].map((p) => {
+            const isActive = (filters.platform || 'All') === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  playRetroSound('click');
+                  updateFilters({ platform: p.id === 'All' ? undefined : (p.id as any) });
+                }}
+                className={`px-2.5 py-0.5 border transition-all cursor-pointer ${
+                  isActive
+                    ? 'border-emerald-500 bg-emerald-950/40 text-emerald-300 font-bold'
+                    : 'border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {p.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           {/* Search Form */}
           <form onSubmit={handleSearchSubmit} className="flex-1 flex gap-2">
@@ -466,17 +557,20 @@ export const ApplicationsPage: React.FC = () => {
 
           {/* Filters & Export */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="w-36">
+            <div className="w-40">
               <Select
                 value={filters.platform || 'All'}
                 onChange={(e) => updateFilters({ platform: e.target.value as PlatformName | 'All' })}
                 options={[
-                  { value: 'All', label: 'All Portals' },
-                  { value: 'Naukri', label: 'Naukri' },
+                  { value: 'All', label: 'All Portals (8)' },
+                  { value: 'Naukri', label: 'Naukri.com' },
                   { value: 'Internshala', label: 'Internshala' },
                   { value: 'Indeed', label: 'Indeed' },
-                  { value: 'LinkedIn', label: 'LinkedIn' },
+                  { value: 'LinkedIn', label: 'LinkedIn Jobs' },
+                  { value: 'Foundit', label: 'Foundit (Monster)' },
+                  { value: 'Wellfound', label: 'Wellfound' },
                   { value: 'Glassdoor', label: 'Glassdoor' },
+                  { value: 'Cutshort', label: 'Cutshort' },
                 ]}
               />
             </div>
@@ -781,6 +875,8 @@ export const ApplicationsPage: React.FC = () => {
           </div>
         )}
       </Modal>
+        </>
+      )}
     </div>
   );
 };

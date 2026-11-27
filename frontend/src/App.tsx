@@ -22,6 +22,7 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 
 import { GuidePage } from './pages/GuidePage';
+import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { ResumeManagerPage } from './pages/ResumeManagerPage';
 import { ResumeAnalyzerPage } from './pages/ResumeAnalyzerPage';
@@ -62,7 +63,8 @@ export function App() {
                   </ProtectedRoute>
                 }
               >
-                <Route path="/dashboard" element={<Navigate to="/applications" replace />} />
+                <Route path="/dashboard" element={<DashboardPage defaultTab="overview" />} />
+                <Route path="/training" element={<DashboardPage defaultTab="training" />} />
                 <Route path="/guide" element={<GuidePage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/resumes" element={<ResumeManagerPage />} />
