@@ -1,0 +1,20 @@
+[
+  {
+    "question_text": "How many years of experience do you have with modern web development?",
+    "answer": "{{experience_years}}",
+    "field_type": "text",
+    "category": "indeed_screening"
+  },
+  {
+    "question_text": "Please rate your proficiency with Git version control from 1 to 5.",
+    "answer": "5 (Advanced)",
+    "field_type": "text",
+    "category": "indeed_screening"
+  },
+  {
+    "question_text": "Do you have experience working with REST APIs and JSON data exchange?",
+    "answer": "Yes, I have designed and integrated secure RESTful endpoints across my projects.",
+    "field_type": "radio",
+    "category": "indeed_screening"
+  }
+]
