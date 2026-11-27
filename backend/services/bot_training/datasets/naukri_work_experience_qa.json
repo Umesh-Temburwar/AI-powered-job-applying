@@ -1,0 +1,26 @@
+[
+  {
+    "question_text": "Do you have any career gap after graduation?",
+    "answer": "No, I have been continuously engaged in software development, project building, and technical training.",
+    "field_type": "radio",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "What is your current employment status on Naukri?",
+    "answer": "Actively looking for software engineering roles with immediate availability.",
+    "field_type": "text",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "How many projects have you successfully deployed to production?",
+    "answer": "Multiple production applications including {{projects_list}}.",
+    "field_type": "text",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "What is your highest completed educational degree on Naukri?",
+    "answer": "{{degree}} in {{major}}",
+    "field_type": "text",
+    "category": "naukri_screening"
+  }
+]
