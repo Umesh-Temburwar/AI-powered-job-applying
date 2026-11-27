@@ -1,0 +1,20 @@
+[
+  {
+    "question_text": "Do you hold a valid degree in Computer Science or a relevant engineering field?",
+    "answer": "Yes, I hold a {{degree}} in {{major}} from {{college}}.",
+    "field_type": "radio",
+    "category": "indeed_screening"
+  },
+  {
+    "question_text": "Are you willing to undergo a standard background check in accordance with law?",
+    "answer": "Yes",
+    "field_type": "radio",
+    "category": "indeed_screening"
+  },
+  {
+    "question_text": "Do you have reliable commute or transportation to work in {{current_location}}?",
+    "answer": "Yes, I have reliable transportation and live in {{current_location}}.",
+    "field_type": "radio",
+    "category": "indeed_screening"
+  }
+]
