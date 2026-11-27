@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Can you buy out your notice period if an offer is extended?",
+    "answer": "I am available on a {{notice_period}} basis with immediate onboarding.",
+    "field_type": "radio",
+    "category": "notice_period"
+  },
+  {
+    "question_text": "What is the earliest day you can report to office or start remote onboarding?",
+    "answer": "Immediately as per {{notice_period}}.",
+    "field_type": "text",
+    "category": "notice_period"
+  }
+]
