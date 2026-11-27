@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Foundit: What is your primary job title and area of expertise?",
+    "answer": "Software Engineer / Full Stack Developer",
+    "field_type": "text",
+    "category": "foundit_screening"
+  },
+  {
+    "question_text": "Foundit: Are you actively interviewing with other companies?",
+    "answer": "Yes, I am actively evaluating engineering opportunities with immediate availability.",
+    "field_type": "radio",
+    "category": "foundit_screening"
+  }
+]
