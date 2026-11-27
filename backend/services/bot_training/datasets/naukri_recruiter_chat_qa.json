@@ -1,0 +1,20 @@
+[
+  {
+    "question_text": "Recruiter message: Are you currently available for technical interviews this week?",
+    "answer": "Yes, I am available for technical rounds and coding assessments with prior notice.",
+    "field_type": "radio",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "Recruiter message: Share your updated GitHub and live portfolio links.",
+    "answer": "Portfolio: {{portfolio_url}} | GitHub: {{github_url}}",
+    "field_type": "text",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "Recruiter message: What is your current location and residency city?",
+    "answer": "{{current_location}}",
+    "field_type": "text",
+    "category": "naukri_screening"
+  }
+]
