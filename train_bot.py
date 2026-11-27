@@ -74,6 +74,7 @@ def main():
     parser.add_argument("--validate-datasets", action="store_true", help="Validate all golden dataset JSON files and template rendering")
     parser.add_argument("--multi-user-check", action="store_true", help="Verify zero cross-user PII leakage across distinct candidate profiles")
     parser.add_argument("--multi-user-train", action="store_true", help="Train and benchmark across all 8 diverse public candidate personas")
+    parser.add_argument("--train-platforms", action="store_true", help="Train and benchmark across all 8 supported job portals")
     parser.add_argument("--all-personas", action="store_true", help="Evaluate benchmark across all registered candidate personas")
 
     args = parser.parse_args()
@@ -115,6 +116,18 @@ def main():
         print(f"[OK] Candidates tested: {report['candidates_tested']} | Isolated: {report['isolated']} | Leaks: {len(report['leaks'])}")
         for name, cnt in report.get("qa_counts", {}).items():
             print(f"  • Candidate '{name}': {cnt} answers isolated")
+
+    
+    if args.train_platforms:
+        print("=" * 60)
+        print("🌐 MULTI-PLATFORM BOT TRAINING (NAUKRI, INTERNSHALA, INDEED, LINKEDIN...)")
+        print("=" * 60)
+        from services.bot_training.platform_trainer import PlatformTrainingCoordinator
+        coordinator = PlatformTrainingCoordinator(trainer)
+        res = coordinator.train_and_evaluate_all_platforms()
+        for p_id, rep in res["platform_reports"].items():
+            print(f"  • {rep['name']:<15} -> Accuracy: {rep['accuracy']}% ({rep['passed']}/{rep['total_questions']}) | Latency: {rep['latency_ms']} ms")
+        print("=" * 60)
 
     if args.multi_user_train or args.all_personas:
         print("=" * 60)
