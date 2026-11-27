@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Glassdoor Easy Apply: Please attach your resume and confirm contact details.",
+    "answer": "{{candidate_name}} | {{email}} | {{phone}}",
+    "field_type": "text",
+    "category": "glassdoor_screening"
+  },
+  {
+    "question_text": "Glassdoor Easy Apply: What is your primary programming language?",
+    "answer": "{{primary_skills}}",
+    "field_type": "text",
+    "category": "glassdoor_screening"
+  }
+]
