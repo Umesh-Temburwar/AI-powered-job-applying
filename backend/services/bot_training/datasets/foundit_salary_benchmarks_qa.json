@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Foundit: What is your current fixed annual compensation?",
+    "answer": "{{current_ctc}}",
+    "field_type": "text",
+    "category": "foundit_screening"
+  },
+  {
+    "question_text": "Foundit: What is your expected annual CTC package?",
+    "answer": "{{expected_ctc}}",
+    "field_type": "text",
+    "category": "foundit_screening"
+  }
+]
