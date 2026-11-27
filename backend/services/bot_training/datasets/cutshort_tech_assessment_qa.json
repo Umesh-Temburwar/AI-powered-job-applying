@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Cutshort: Are you willing to take an automated 30-minute coding assessment?",
+    "answer": "Yes, I am prepared to take automated algorithmic and stack-specific coding tests.",
+    "field_type": "radio",
+    "category": "cutshort_screening"
+  },
+  {
+    "question_text": "Cutshort: Link to your GitHub profile and verified code repositories.",
+    "answer": "{{github_url}}",
+    "field_type": "text",
+    "category": "cutshort_screening"
+  }
+]
