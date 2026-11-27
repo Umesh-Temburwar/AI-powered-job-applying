@@ -1,0 +1,20 @@
+[
+  {
+    "question_text": "Why should you be hired for this internship on Internshala?",
+    "answer": "I have hands-on experience in {{primary_skills}} and have delivered production projects like {{primary_project}}. I learn quickly and take end-to-end ownership.",
+    "field_type": "textarea",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "Do you have any past assignments or live deployed samples to share?",
+    "answer": "Yes, you can review my live applications at {{portfolio_url}} and open-source code at {{github_url}}.",
+    "field_type": "textarea",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "What makes you stand out from other applicants for this role?",
+    "answer": "My solid foundation in {{primary_skills}}, disciplined problem solving, and proven ability to build scalable software architectures.",
+    "field_type": "textarea",
+    "category": "internshala_screening"
+  }
+]
