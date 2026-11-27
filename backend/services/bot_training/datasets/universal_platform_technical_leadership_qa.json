@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "How do you ensure high software quality and clean code standards in your projects?",
+    "answer": "I write unit tests, enforce type safety, adhere to DRY principles, and document API contracts.",
+    "field_type": "textarea",
+    "category": "engineering_practices"
+  },
+  {
+    "question_text": "Have you mentored junior developers or led college technical workshops?",
+    "answer": "Yes, I regularly guide peers on Git workflows, web development, and coding best practices.",
+    "field_type": "radio",
+    "category": "engineering_practices"
+  }
+]
