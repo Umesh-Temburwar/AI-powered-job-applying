@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "LinkedIn InMail: We came across your profile and would like to discuss an engineering role.",
+    "answer": "Thank you for reaching out! I am interested and available on {{notice_period}} notice.",
+    "field_type": "textarea",
+    "category": "linkedin_screening"
+  },
+  {
+    "question_text": "LinkedIn InMail: Can you share your resume in PDF format?",
+    "answer": "Yes, my updated resume is attached and accessible at {{portfolio_url}}.",
+    "field_type": "text",
+    "category": "linkedin_screening"
+  }
+]
