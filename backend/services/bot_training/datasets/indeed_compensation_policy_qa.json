@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "What is your desired annual salary expectation on Indeed?",
+    "answer": "{{expected_ctc}}",
+    "field_type": "text",
+    "category": "indeed_screening"
+  },
+  {
+    "question_text": "Are you open to overtime or weekend emergency on-call deployments?",
+    "answer": "Yes, I support release cycles and high-priority deployments as needed.",
+    "field_type": "radio",
+    "category": "indeed_screening"
+  }
+]
