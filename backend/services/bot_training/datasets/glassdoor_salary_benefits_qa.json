@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Glassdoor: What company benefits are most important to you?",
+    "answer": "Health insurance, learning & development allowance, and flexible remote work options.",
+    "field_type": "text",
+    "category": "glassdoor_screening"
+  },
+  {
+    "question_text": "Glassdoor: What is your target salary compensation package?",
+    "answer": "{{expected_ctc}}",
+    "field_type": "text",
+    "category": "glassdoor_screening"
+  }
+]
