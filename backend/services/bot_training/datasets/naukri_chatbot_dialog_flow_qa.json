@@ -1,0 +1,26 @@
+[
+  {
+    "question_text": "Naukri Chatbot: Hi candidate, can you join within 15 days if selected?",
+    "answer": "Yes, I am available as per {{notice_period}}.",
+    "field_type": "radio",
+    "category": "naukri_chatbot"
+  },
+  {
+    "question_text": "Naukri Chatbot: Please confirm your primary email address for interview scheduling.",
+    "answer": "{{email}}",
+    "field_type": "text",
+    "category": "naukri_chatbot"
+  },
+  {
+    "question_text": "Naukri Chatbot: Please confirm your mobile contact number.",
+    "answer": "{{phone}}",
+    "field_type": "text",
+    "category": "naukri_chatbot"
+  },
+  {
+    "question_text": "Naukri Chatbot: Are you willing to relocate to {{current_location}} or other tech hubs?",
+    "answer": "Yes, I am open to relocating to target office locations.",
+    "field_type": "radio",
+    "category": "naukri_chatbot"
+  }
+]
