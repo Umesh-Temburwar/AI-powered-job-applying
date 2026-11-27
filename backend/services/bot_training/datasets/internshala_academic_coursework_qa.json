@@ -1,0 +1,20 @@
+[
+  {
+    "question_text": "What academic subjects from your degree directly apply to this internship?",
+    "answer": "{{coursework}}",
+    "field_type": "textarea",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "Have you participated in hackathons or coding competitions during college?",
+    "answer": "Yes, I actively participate in collegiate coding challenges and technical symposiums.",
+    "field_type": "radio",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "What is your graduation percentage or CGPA on Internshala?",
+    "answer": "{{score}}",
+    "field_type": "text",
+    "category": "internshala_screening"
+  }
+]
