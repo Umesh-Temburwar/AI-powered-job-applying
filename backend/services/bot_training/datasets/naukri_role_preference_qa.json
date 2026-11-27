@@ -1,0 +1,26 @@
+[
+  {
+    "question_text": "What is your preferred job role category on Naukri?",
+    "answer": "Engineering - Software & QA",
+    "field_type": "text",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "What are your top preferred work locations on Naukri?",
+    "answer": "{{preferred_locations}}",
+    "field_type": "text",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "What type of employment are you seeking on Naukri?",
+    "answer": "Full Time, Permanent",
+    "field_type": "radio",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "What is your expected annual CTC range on Naukri?",
+    "answer": "{{expected_ctc}}",
+    "field_type": "text",
+    "category": "naukri_screening"
+  }
+]
