@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Do you have a personal laptop, webcam, and stable broadband connection?",
+    "answer": "Yes, I have a fully equipped workstation with high-speed internet and backup power.",
+    "field_type": "radio",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "Are you proficient in asynchronous collaboration tools like Slack and Google Meet?",
+    "answer": "Yes, I use Git, Slack, Zoom, and Google Workspace daily for team collaboration.",
+    "field_type": "radio",
+    "category": "internshala_screening"
+  }
+]
