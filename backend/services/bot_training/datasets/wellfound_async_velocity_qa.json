@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "How do you handle asynchronous communication in distributed startup teams?",
+    "answer": "I write clear documentation, record quick walkthrough demos, and communicate status proactively.",
+    "field_type": "textarea",
+    "category": "wellfound_screening"
+  },
+  {
+    "question_text": "What is an impressive feature you built and shipped within 48 hours?",
+    "answer": "In {{primary_project}}, I implemented authentication, database schemas, and responsive UI in an agile sprint.",
+    "field_type": "textarea",
+    "category": "wellfound_screening"
+  }
+]
