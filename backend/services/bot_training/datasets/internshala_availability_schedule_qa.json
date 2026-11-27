@@ -1,0 +1,20 @@
+[
+  {
+    "question_text": "Are you available for a full-time in-office or remote internship?",
+    "answer": "Yes, I am available for full-time commitment on a {{notice_period}} basis.",
+    "field_type": "radio",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "Are you available for 6 months duration starting immediately?",
+    "answer": "Yes, I am available for the full duration of 6 months.",
+    "field_type": "radio",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "Do you have college exams or academic commitments during the internship?",
+    "answer": "No, I have dedicated time allocated with zero schedule conflicts.",
+    "field_type": "radio",
+    "category": "internshala_screening"
+  }
+]
