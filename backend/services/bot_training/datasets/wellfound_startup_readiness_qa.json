@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Why do you want to join an early-stage startup on Wellfound?",
+    "answer": "I thrive in fast-paced environments where I can take ownership, ship code rapidly, and directly impact the product.",
+    "field_type": "textarea",
+    "category": "wellfound_screening"
+  },
+  {
+    "question_text": "Are you comfortable working with ambiguity and evolving requirements?",
+    "answer": "Yes, I excel at prioritizing high-value features, adapting quickly, and iterating on customer feedback.",
+    "field_type": "radio",
+    "category": "wellfound_screening"
+  }
+]
