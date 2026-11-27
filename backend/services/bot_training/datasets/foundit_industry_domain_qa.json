@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Foundit: What industry sector are you interested in working in?",
+    "answer": "Information Technology / Software Development / FinTech / SaaS",
+    "field_type": "text",
+    "category": "foundit_screening"
+  },
+  {
+    "question_text": "Foundit: What is your preferred employment type?",
+    "answer": "Full Time / Permanent",
+    "field_type": "radio",
+    "category": "foundit_screening"
+  }
+]
