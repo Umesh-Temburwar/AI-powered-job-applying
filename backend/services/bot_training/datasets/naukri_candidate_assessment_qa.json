@@ -1,0 +1,32 @@
+[
+  {
+    "question_text": "How many years of relevant experience do you have in your core skill set?",
+    "answer": "{{experience_years}}",
+    "field_type": "text",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "What is your primary functional area or tech specialization on Naukri?",
+    "answer": "{{major}} / Software Engineering",
+    "field_type": "text",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "Are you open to working in rotating shifts or flexible night shifts on Naukri?",
+    "answer": "Yes, I am comfortable with flexible shifts and standard engineering schedules.",
+    "field_type": "radio",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "What is your official notice period in days on Naukri?",
+    "answer": "{{notice_period}}",
+    "field_type": "text",
+    "category": "naukri_screening"
+  },
+  {
+    "question_text": "Are you comfortable with background verification (BGV) and academic document checks?",
+    "answer": "Yes, all my educational and professional credentials are 100% verified.",
+    "field_type": "radio",
+    "category": "naukri_screening"
+  }
+]
