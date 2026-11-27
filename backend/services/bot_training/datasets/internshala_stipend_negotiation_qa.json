@@ -1,0 +1,20 @@
+[
+  {
+    "question_text": "Are you open to an internship with performance-based pre-placement offer (PPO)?",
+    "answer": "Yes, I am eager to convert my internship into a full-time engineering role based on performance.",
+    "field_type": "radio",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "What is your minimum monthly stipend expectation on Internshala?",
+    "answer": "15,000 - 25,000 INR per month",
+    "field_type": "text",
+    "category": "internshala_screening"
+  },
+  {
+    "question_text": "Will you relocate to the company headquarters if required?",
+    "answer": "Yes, I am flexible and willing to relocate for in-office roles.",
+    "field_type": "radio",
+    "category": "internshala_screening"
+  }
+]
