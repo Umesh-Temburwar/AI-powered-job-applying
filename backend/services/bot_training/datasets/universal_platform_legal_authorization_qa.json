@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Are you legally eligible to accept employment in India?",
+    "answer": "Yes",
+    "field_type": "radio",
+    "category": "legal_auth"
+  },
+  {
+    "question_text": "Do you hold a valid Aadhaar, PAN card, and passport for employment verification?",
+    "answer": "Yes, all identity and compliance documents are in place.",
+    "field_type": "radio",
+    "category": "legal_auth"
+  }
+]
