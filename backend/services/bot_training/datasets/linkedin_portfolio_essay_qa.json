@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "LinkedIn: Describe a technical challenge you solved during a recent project.",
+    "answer": "In {{primary_project}}, I solved high-traffic responsiveness and clean database schema modeling using {{primary_project_stack}}.",
+    "field_type": "textarea",
+    "category": "linkedin_screening"
+  },
+  {
+    "question_text": "LinkedIn: Share your active GitHub username and profile URL.",
+    "answer": "{{github_url}}",
+    "field_type": "text",
+    "category": "linkedin_screening"
+  }
+]
