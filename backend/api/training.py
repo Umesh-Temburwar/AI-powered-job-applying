@@ -103,3 +103,20 @@ async def train_and_benchmark_all_personas():
     """Train and evaluate the bot across all candidate personas, verifying multi-user accuracy and isolation."""
     return training_service.train_and_benchmark_all_personas()
 
+
+
+@router.get("/platform-benchmarks")
+async def get_platform_benchmarks():
+    """Evaluate and report Q&A accuracy across all 8 supported job application platforms."""
+    from services.bot_training.platform_trainer import PlatformTrainingCoordinator
+    coordinator = PlatformTrainingCoordinator(training_service.trainer)
+    return coordinator.train_and_evaluate_all_platforms()
+
+
+@router.post("/train-platforms")
+async def trigger_multi_platform_training():
+    """Train screening answer banks across all supported job application platforms."""
+    from services.bot_training.platform_trainer import PlatformTrainingCoordinator
+    training_service.sync_all_datasets_to_bank()
+    coordinator = PlatformTrainingCoordinator(training_service.trainer)
+    return coordinator.train_and_evaluate_all_platforms()
