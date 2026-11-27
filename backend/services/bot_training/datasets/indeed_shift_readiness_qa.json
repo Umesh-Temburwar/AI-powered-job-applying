@@ -1,0 +1,20 @@
+[
+  {
+    "question_text": "What shifts are you available to work on Indeed?",
+    "answer": "Day Shift, Flexible Shift",
+    "field_type": "text",
+    "category": "indeed_screening"
+  },
+  {
+    "question_text": "Are you authorized to work in India without restrictions?",
+    "answer": "Yes, I am a citizen authorized to work in India.",
+    "field_type": "radio",
+    "category": "indeed_screening"
+  },
+  {
+    "question_text": "When is the earliest date you can start working if hired through Indeed?",
+    "answer": "Immediately as per {{notice_period}}.",
+    "field_type": "text",
+    "category": "indeed_screening"
+  }
+]
