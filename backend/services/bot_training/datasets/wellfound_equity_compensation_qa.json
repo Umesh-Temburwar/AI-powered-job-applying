@@ -1,0 +1,14 @@
+[
+  {
+    "question_text": "Wellfound: Are you open to a salary plus equity compensation mix?",
+    "answer": "Yes, I value having an equity stake in the startup alongside competitive base salary.",
+    "field_type": "radio",
+    "category": "wellfound_screening"
+  },
+  {
+    "question_text": "Wellfound: What is your minimum acceptable cash salary?",
+    "answer": "{{expected_ctc}}",
+    "field_type": "text",
+    "category": "wellfound_screening"
+  }
+]
