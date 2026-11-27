@@ -28,12 +28,12 @@ logger = logging.getLogger("resumes")
 _MEMORY_RESUMES: dict[str, dict[str, Any]] = {}
 
 
-from core.supabase import get_supabase_client
+from core.supabase import get_supabase_client, get_user_supabase_client
 
 
-def _get_supabase_client():
-    """Return shared singleton authenticated Supabase client."""
-    return get_supabase_client()
+def _get_supabase_client(access_token: str | None = None):
+    """Return shared singleton or user-scoped authenticated Supabase client."""
+    return get_user_supabase_client(access_token)
 
 
 def validate_resume_file(file_bytes: bytes, file_name: str, content_type: str | None) -> str:
@@ -95,13 +95,14 @@ async def upload_and_parse_resume(
     file_name: str,
     content_type: str | None = None,
     set_as_default: bool = True,
+    access_token: str | None = None,
 ) -> ResumeUploadResponse:
     """Upload resume to private Supabase storage and parse into structured profile."""
     verified_mime = validate_resume_file(file_bytes, file_name, content_type)
     file_size = len(file_bytes)
     resume_id = str(uuid.uuid4())
     now_iso = datetime.now(timezone.utc).isoformat()
-    client = _get_supabase_client() if not user_id.startswith("usr_") else None
+    client = _get_supabase_client(access_token) if not user_id.startswith("usr_") else None
 
     # Determine storage path: {user_id}/{uuid}.{ext}
     ext = ".txt" if verified_mime == "text/plain" or file_name.lower().endswith(".txt") else (".docx" if "word" in verified_mime or file_name.lower().endswith(".docx") else ".pdf")
@@ -187,7 +188,8 @@ async def upload_and_parse_resume(
 
     if client:
         try:
-            client.table("profiles").update(clean_prof).eq("id", user_id).execute()
+            clean_prof["id"] = user_id
+            client.table("profiles").upsert(clean_prof, on_conflict="id").execute()
         except Exception as p_err:
             logger.debug("Could not auto-sync profile from uploaded resume: %s", p_err)
 
@@ -250,9 +252,9 @@ async def upload_and_parse_resume(
     )
 
 
-async def list_user_resumes(user_id: str) -> ResumeListResponse:
+async def list_user_resumes(user_id: str, access_token: str | None = None) -> ResumeListResponse:
     """List all resumes belonging strictly to the requesting user."""
-    client = _get_supabase_client() if not user_id.startswith("usr_") else None
+    client = _get_supabase_client(access_token) if not user_id.startswith("usr_") else None
     items: list[ResumeItemResponse] = []
     primary_id: str | None = None
 
@@ -295,9 +297,9 @@ async def list_user_resumes(user_id: str) -> ResumeListResponse:
     return ResumeListResponse(resumes=items, primary_resume_id=primary_id)
 
 
-async def set_primary_resume(user_id: str, resume_id: str) -> None:
+async def set_primary_resume(user_id: str, resume_id: str, access_token: str | None = None) -> None:
     """Mark a specific resume as the user's primary version."""
-    client = _get_supabase_client() if not user_id.startswith("usr_") else None
+    client = _get_supabase_client(access_token) if not user_id.startswith("usr_") else None
     if client:
         # Clear others
         client.table("resumes").update({"is_default": False}).eq("user_id", user_id).execute()
@@ -316,9 +318,9 @@ async def set_primary_resume(user_id: str, resume_id: str) -> None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
 
 
-async def delete_user_resume(user_id: str, resume_id: str) -> None:
+async def delete_user_resume(user_id: str, resume_id: str, access_token: str | None = None) -> None:
     """Delete resume record and remove from private storage."""
-    client = _get_supabase_client() if not user_id.startswith("usr_") else None
+    client = _get_supabase_client(access_token) if not user_id.startswith("usr_") else None
     if client:
         # 1. Fetch storage path
         res = client.table("resumes").select("storage_path").eq("id", resume_id).eq("user_id", user_id).limit(1).execute()
@@ -341,9 +343,9 @@ async def delete_user_resume(user_id: str, resume_id: str) -> None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resume not found.")
 
 
-async def get_resume_download_url(user_id: str, resume_id: str) -> ResumeDownloadResponse:
+async def get_resume_download_url(user_id: str, resume_id: str, access_token: str | None = None) -> ResumeDownloadResponse:
     """Generate a time-limited signed download URL for private resume access."""
-    client = _get_supabase_client() if not user_id.startswith("usr_") else None
+    client = _get_supabase_client(access_token) if not user_id.startswith("usr_") else None
     if client:
         res = client.table("resumes").select("storage_path, file_name").eq("id", resume_id).eq("user_id", user_id).limit(1).execute()
         if not res.data:
@@ -369,11 +371,11 @@ async def get_resume_download_url(user_id: str, resume_id: str) -> ResumeDownloa
 
 
 
-async def stream_user_resume_file(user_id: str, resume_id: str):
+async def stream_user_resume_file(user_id: str, resume_id: str, access_token: str | None = None):
     """Retrieve and stream resume file inline for viewing."""
     from fastapi.responses import Response, RedirectResponse
 
-    client = _get_supabase_client() if not user_id.startswith("usr_") else None
+    client = _get_supabase_client(access_token) if not user_id.startswith("usr_") else None
     if client:
         res = client.table("resumes").select("storage_path, file_name, mime_type").eq("id", resume_id).eq("user_id", user_id).limit(1).execute()
         if not res.data:

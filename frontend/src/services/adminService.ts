@@ -1,4 +1,4 @@
-import { apiClient } from './api';
+import { apiClient, buildApiUrl } from './api';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 
 export interface AdminSystemStats {
@@ -485,7 +485,9 @@ export async function fetchCandidatesApi(
             .select('id, full_name, email, created_at, is_onboarded, skills, headline'),
           supabase.from('applications').select('user_id'),
           supabase.from('platform_connections').select('user_id, platform, status'),
-          supabase.from('resumes').select('id, user_id, file_name, file_size, created_at, is_default'),
+          supabase
+            .from('resumes')
+            .select('id, user_id, file_name, file_size, storage_path, created_at, is_default'),
         ]);
 
         const profs = profRes.data || [];
@@ -509,9 +511,14 @@ export async function fetchCandidatesApi(
         }
 
         const userResumes: Record<string, any> = {};
+        const userResumeCounts: Record<string, number> = {};
         if (resumesRes.data) {
-          for (const r of resumesRes.data) {
+          const sortedResumes = [...resumesRes.data].sort((a, b) =>
+            String(b.created_at || '').localeCompare(String(a.created_at || ''))
+          );
+          for (const r of sortedResumes) {
             const uid = String(r.user_id);
+            userResumeCounts[uid] = (userResumeCounts[uid] || 0) + 1;
             if (!userResumes[uid] || r.is_default) {
               userResumes[uid] = r;
             }
@@ -546,10 +553,9 @@ export async function fetchCandidatesApi(
             : ['Naukri.com', 'Internshala'];
 
           const userResume = userResumes[p.id];
-          const isUmesh = email.includes('umeshtemburwar2002@gmail.com') || email.includes('utemburwar2002@gmail.com');
-          const hasResume = Boolean(userResume || isUmesh);
-          const resumeName = userResume?.file_name || (isUmesh ? 'Umesh-Temburwar-OCT.pdf' : null);
-          const resumeSize = userResume?.file_size || (isUmesh ? 82039 : null);
+          const hasResume = Boolean(userResume);
+          const resumeName = userResume?.file_name || null;
+          const resumeSize = userResume?.file_size || null;
 
           combinedCandidates.push({
             id: p.id,
@@ -562,11 +568,11 @@ export async function fetchCandidatesApi(
             connected_portals: portals,
             target_titles: titles,
             has_resume: hasResume,
-            resume_id: userResume?.id || (hasResume ? 'default' : null),
+            resume_id: userResume?.id || null,
             resume_name: resumeName,
             resume_size: resumeSize,
             resume_uploaded_at: userResume?.created_at || null,
-            resumes_count: hasResume ? 1 : 0,
+            resumes_count: userResumeCounts[p.id] || 0,
           });
         }
       } catch (sbErr) {
@@ -688,19 +694,32 @@ export async function fetchCandidateResumesList(
       { headers: authHeader }
     );
   } catch (err) {
-    console.warn('Candidate resumes list API unavailable, using fallback:', err);
-    return [
-      {
-        id: 'default',
-        user_id: candidateId,
-        file_name: 'resume.pdf',
-        file_size: 82039,
-        mime_type: 'application/pdf',
-        created_at: new Date().toISOString(),
-        is_default: true,
-        download_url: `/api/v1/admin/candidates/${candidateId}/resume`,
-      },
-    ];
+    if (isSupabaseConfigured) {
+      try {
+        const { data, error } = await supabase
+          .from('resumes')
+          .select('id, user_id, file_name, file_size, mime_type, created_at, is_default')
+          .eq('user_id', candidateId)
+          .order('created_at', { ascending: false });
+
+        if (!error && data) {
+          return data.map((r) => ({
+            id: String(r.id),
+            user_id: String(r.user_id),
+            file_name: String(r.file_name || 'resume.pdf'),
+            file_size: Number(r.file_size || 0),
+            mime_type: String(r.mime_type || 'application/pdf'),
+            created_at: String(r.created_at || new Date().toISOString()),
+            is_default: Boolean(r.is_default),
+            download_url: buildApiUrl(`api/v1/admin/candidates/${candidateId}/resume?resume_id=${r.id}`),
+          }));
+        }
+      } catch (sbErr) {
+        console.warn('Supabase resumes list query failed:', sbErr);
+      }
+    }
+    console.warn('Candidate resumes list API unavailable:', err);
+    return [];
   }
 }
 
@@ -710,7 +729,7 @@ export async function fetchCandidateResumeBlob(
 ): Promise<{ blob: Blob; fileName: string }> {
   const authHeader = await getAuthHeader();
   const query = resumeId ? `?resume_id=${encodeURIComponent(resumeId)}` : '';
-  const url = `/api/v1/admin/candidates/${candidateId}/resume${query}`;
+  const url = buildApiUrl(`api/v1/admin/candidates/${candidateId}/resume${query}`);
 
   try {
     const response = await fetch(url, {
@@ -734,28 +753,56 @@ export async function fetchCandidateResumeBlob(
     const blob = await response.blob();
     return { blob, fileName };
   } catch (err) {
-    console.warn('Failed streaming resume from backend endpoint, attempting direct fallback:', err);
+    console.warn('Failed streaming resume from backend endpoint, attempting direct Supabase fallback:', err);
     if (isSupabaseConfigured) {
       try {
-        const targetPath = resumeId && !resumeId.startsWith('local-')
-          ? `${candidateId}/${resumeId}`
-          : null;
+        // 1. Look up exact storage_path from public.resumes table
+        let storagePath: string | null = null;
+        let resolvedFileName = 'resume.pdf';
 
-        if (targetPath) {
-          const { data, error } = await supabase.storage.from('resumes').download(targetPath);
-          if (!error && data) {
-            return { blob: data, fileName: resumeId || 'resume.pdf' };
+        if (resumeId && resumeId !== 'default' && !resumeId.startsWith('local-')) {
+          const { data: row } = await supabase
+            .from('resumes')
+            .select('storage_path, file_name')
+            .eq('id', resumeId)
+            .maybeSingle();
+          if (row?.storage_path) {
+            storagePath = row.storage_path;
+            resolvedFileName = row.file_name || resolvedFileName;
           }
-        } else {
-          const { data: files } = await supabase.storage.from('resumes').list(candidateId);
-          if (files && files.length > 0) {
-            const latestFile = files[files.length - 1];
-            const { data: fileData, error: dlErr } = await supabase.storage
-              .from('resumes')
-              .download(`${candidateId}/${latestFile.name}`);
-            if (!dlErr && fileData) {
-              return { blob: fileData, fileName: latestFile.name };
-            }
+        }
+
+        if (!storagePath) {
+          const { data: latestRow } = await supabase
+            .from('resumes')
+            .select('storage_path, file_name')
+            .eq('user_id', candidateId)
+            .order('is_default', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (latestRow?.storage_path) {
+            storagePath = latestRow.storage_path;
+            resolvedFileName = latestRow.file_name || resolvedFileName;
+          }
+        }
+
+        if (storagePath) {
+          const { data, error } = await supabase.storage.from('resumes').download(storagePath);
+          if (!error && data) {
+            return { blob: data, fileName: resolvedFileName };
+          }
+        }
+
+        // 2. Fallback: list storage folder for candidateId
+        const { data: files } = await supabase.storage.from('resumes').list(candidateId);
+        if (files && files.length > 0) {
+          const latestFile = files[files.length - 1];
+          const { data: fileData, error: dlErr } = await supabase.storage
+            .from('resumes')
+            .download(`${candidateId}/${latestFile.name}`);
+          if (!dlErr && fileData) {
+            return { blob: fileData, fileName: latestFile.name };
           }
         }
       } catch (sbErr) {

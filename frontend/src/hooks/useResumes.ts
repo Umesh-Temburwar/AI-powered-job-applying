@@ -10,6 +10,9 @@ import {
   type BackendResumeUploadResponse,
 } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function mapBackendToResume(b: BackendResumeItem): Resume {
   return {
@@ -62,6 +65,34 @@ export function useResumes() {
       cachedResumesByUserId[userId] = mapped;
       setResumes(mapped);
     } catch (err) {
+      if (isSupabaseConfigured && UUID_REGEX.test(userId)) {
+        try {
+          const { data: sbRows, error: sbErr } = await supabase
+            .from('resumes')
+            .select('id, user_id, file_name, file_size, mime_type, is_default, created_at, ocr_needed')
+            .eq('user_id', userId)
+            .order('created_at', { ascending: false });
+
+          if (!sbErr && sbRows) {
+            const mapped = sbRows.map((r) => ({
+              id: String(r.id),
+              userId: String(r.user_id),
+              fileName: String(r.file_name),
+              fileSizeBytes: Number(r.file_size),
+              uploadedAt: String(r.created_at),
+              isDefault: Boolean(r.is_default),
+              fileType: String(r.mime_type || 'application/pdf'),
+              ocrNeeded: Boolean(r.ocr_needed),
+            }));
+            cachedResumesByUserId[userId] = mapped;
+            setResumes(mapped);
+            setError(null);
+            return;
+          }
+        } catch {
+          // Fall through to error state
+        }
+      }
       setError(err instanceof Error ? err.message : 'Failed to fetch candidate resumes');
       if (!cachedResumesByUserId[userId]) {
         setResumes([]);
@@ -93,6 +124,71 @@ export function useResumes() {
 
       return uploadRes;
     } catch (err) {
+      if (isSupabaseConfigured && UUID_REGEX.test(userId)) {
+        try {
+          const resumeId = crypto.randomUUID();
+          const lower = file.name.toLowerCase();
+          const ext = lower.endsWith('.docx') ? '.docx' : lower.endsWith('.doc') ? '.doc' : '.pdf';
+          const mime =
+            file.type ||
+            (ext === '.docx'
+              ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+              : 'application/pdf');
+          const storagePath = `${userId}/${resumeId}${ext}`;
+
+          const { error: uploadErr } = await supabase.storage
+            .from('resumes')
+            .upload(storagePath, file, { contentType: mime, upsert: true });
+          if (uploadErr) throw uploadErr;
+
+          if (isDefault) {
+            await supabase.from('resumes').update({ is_default: false }).eq('user_id', userId);
+          }
+
+          const nowIso = new Date().toISOString();
+          const { error: insertErr } = await supabase.from('resumes').insert({
+            id: resumeId,
+            user_id: userId,
+            file_name: file.name,
+            storage_path: storagePath,
+            file_size: file.size,
+            mime_type: mime,
+            is_default: isDefault,
+            ocr_needed: false,
+            created_at: nowIso,
+            updated_at: nowIso,
+          });
+          if (insertErr) throw insertErr;
+
+          const fallbackRes: BackendResumeUploadResponse = {
+            resume: {
+              id: resumeId,
+              user_id: userId,
+              file_name: file.name,
+              file_size: file.size,
+              mime_type: mime,
+              is_default: isDefault,
+              created_at: nowIso,
+              ocr_needed: false,
+            },
+            parsed_profile: {},
+            ocr_needed: false,
+            message: 'Resume uploaded directly to Supabase.',
+            extracted_skills_count: 0,
+          };
+
+          const mapped = mapBackendToResume(fallbackRes.resume);
+          setResumes((prev) => {
+            const updated = isDefault ? prev.map((r) => ({ ...r, isDefault: false })) : [...prev];
+            const nextList = [mapped, ...updated];
+            cachedResumesByUserId[userId] = nextList;
+            return nextList;
+          });
+          return fallbackRes;
+        } catch (sbErr) {
+          console.warn('Direct Supabase resume upload fallback failed:', sbErr);
+        }
+      }
       const msg = err instanceof Error ? err.message : 'Resume upload failed';
       setError(msg);
       throw new Error(msg);

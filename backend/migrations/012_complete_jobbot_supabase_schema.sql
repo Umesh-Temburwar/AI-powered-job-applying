@@ -413,6 +413,32 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION private.handle_new_user() FROM PUBLIC, anon, authenticated;
 
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE FUNCTION private.handle_new_user();
+
+-- Backfill any existing auth.users into public.profiles and public.job_preferences
+INSERT INTO public.profiles (id, email, full_name, avatar_url, is_onboarded, onboarding_step)
+SELECT
+    u.id,
+    u.email,
+    COALESCE(
+        u.raw_user_meta_data->>'full_name',
+        u.raw_user_meta_data->>'name',
+        split_part(COALESCE(u.email, ''), '@', 1)
+    ),
+    COALESCE(
+        u.raw_user_meta_data->>'avatar_url',
+        u.raw_user_meta_data->>'picture'
+    ),
+    false,
+    1
+FROM auth.users u
+ON CONFLICT (id) DO UPDATE
+    SET email = COALESCE(public.profiles.email, EXCLUDED.email),
+        full_name = COALESCE(public.profiles.full_name, EXCLUDED.full_name);
+
 INSERT INTO public.job_preferences (user_id)
 SELECT id FROM public.profiles
 ON CONFLICT (user_id) DO NOTHING;
