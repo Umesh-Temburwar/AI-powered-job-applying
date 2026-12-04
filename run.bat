@@ -18,8 +18,8 @@ if "%1"=="--reinstall" goto run_full_setup
 REM ===============================================================================
 REM 1. FAST-PATH VERIFICATION (For Existing Users - Runs in <0.2 seconds)
 REM ===============================================================================
-if exist "%~dp0.venv\Scripts\python.exe" if exist "%~dp0frontend\node_modules" if exist "%~dp0.env" if exist "%~dp0data\profile_data.json" (
-    "%~dp0.venv\Scripts\python.exe" -m uvicorn --version >nul 2>nul && "%~dp0.venv\Scripts\python.exe" -c "import selenium" >nul 2>nul && (
+if exist "%~dp0.venv\Scripts\python.exe" if exist "%~dp0frontend\node_modules\.bin\vite.cmd" if exist "%~dp0.env" if exist "%~dp0backend\.env" if exist "%~dp0frontend\.env" if exist "%~dp0data\profile_data.json" (
+    "%~dp0.venv\Scripts\python.exe" -c "import uvicorn, fastapi, selenium, supabase, pypdf" >nul 2>nul && (
         echo [INFO] Existing installation verified! Runtimes and packages intact.
         goto launch_servers
     )

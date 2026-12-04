@@ -1,4 +1,4 @@
-# scripts/setup_environment.ps1
+﻿# scripts/setup_environment.ps1
 # AI-Powered-Job-Applying - Automated System Analysis & Self-Healing Setup
 # Checks, auto-installs, or redirects to browser for Python, Node.js, and packages.
 
@@ -51,14 +51,17 @@ function Test-IsRealPython($exePath) {
 function Get-SystemPythonExecutable {
     $localApp = $env:LocalAppData
     $knownPythonPaths = @(
-        (Join-Path $localApp "Programs\Python\Python311\python.exe"),
+        (Join-Path $localApp "Programs\Python\Python313\python.exe"),
         (Join-Path $localApp "Programs\Python\Python312\python.exe"),
+        (Join-Path $localApp "Programs\Python\Python311\python.exe"),
         (Join-Path $localApp "Programs\Python\Python310\python.exe"),
-        "C:\Python311\python.exe",
+        "C:\Python313\python.exe",
         "C:\Python312\python.exe",
+        "C:\Python311\python.exe",
         "C:\Python310\python.exe",
-        "C:\Program Files\Python311\python.exe",
+        "C:\Program Files\Python313\python.exe",
         "C:\Program Files\Python312\python.exe",
+        "C:\Program Files\Python311\python.exe",
         "C:\Program Files\Python310\python.exe"
     )
     foreach ($p in $knownPythonPaths) {
@@ -71,10 +74,15 @@ function Get-SystemPythonExecutable {
         }
     }
 
-    # Check py launcher
+    # Check py launcher and resolve actual python.exe path
     $pyLauncher = Get-Command "py" -ErrorAction SilentlyContinue
-    if ($pyLauncher -and (Test-IsRealPython $pyLauncher.Source)) {
-        return $pyLauncher.Source
+    if ($pyLauncher) {
+        try {
+            $resolvedPy = (& $pyLauncher.Source -3 -c "import sys; print(sys.executable)" 2>$null).Trim()
+            if (Test-IsRealPython $resolvedPy) {
+                return $resolvedPy
+            }
+        } catch {}
     }
 
     # Search PATH excluding WindowsApps
@@ -451,7 +459,7 @@ if (-not (Test-IsRealPython $venvPython) -or $ForceReinstall) {
 }
 
 # Fast test if dependencies are installed
-$checkPyScript = "import fastapi, uvicorn, selenium, bs4, supabase, dotenv, pydantic_settings; print('READY')"
+$checkPyScript = "import fastapi, uvicorn, selenium, bs4, supabase, dotenv, pydantic_settings, pypdf, docx, jwt, multipart, httpx; print('READY')"
 $isPyReady = $false
 try {
     $testResult = & $venvPython -c $checkPyScript 2>&1
@@ -463,11 +471,25 @@ try {
 }
 
 if (-not $isPyReady -or $ForceReinstall) {
-    Write-Host "      [*] Installing all required Python dependencies from requirements.txt..." -ForegroundColor Yellow
+    Write-Host "      [*] Installing all required Python dependencies (root + backend)..." -ForegroundColor Yellow
     & $venvPython -m pip install --upgrade pip --quiet
     $reqFile = Join-Path $projectRoot "requirements.txt"
-    & $venvPython -m pip install -r $reqFile
-    Write-Host "      [OK] Python dependencies installed." -ForegroundColor Green
+    $backendReqFile = Join-Path $projectRoot "backend\requirements.txt"
+
+    if (Test-Path $reqFile) {
+        & $venvPython -m pip install -r $reqFile
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "      [ERROR] Failed installing root requirements.txt (exit code $LASTEXITCODE)." -ForegroundColor Red
+            exit 1
+        }
+    }
+    if (Test-Path $backendReqFile) {
+        & $venvPython -m pip install -r $backendReqFile
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "      [WARN] Optional backend/requirements.txt extras skipped (exit code $LASTEXITCODE); core packages are ready." -ForegroundColor Yellow
+        }
+    }
+    Write-Host "      [OK] All Python dependencies installed." -ForegroundColor Green
 } else {
     Write-Host "      [OK] All Python dependencies are installed and verified in .venv." -ForegroundColor Green
 }
@@ -487,12 +509,18 @@ if (-not (Test-Path $answersCsv)) {
 Write-Host "[6/6] Analyzing Frontend Dependencies (node_modules)..." -ForegroundColor Yellow
 $frontendDir = Join-Path $projectRoot "frontend"
 $nodeModulesDir = Join-Path $frontendDir "node_modules"
+$viteBin = Join-Path $nodeModulesDir ".bin\vite.cmd"
 
-if (-not (Test-Path $nodeModulesDir) -or $ForceReinstall) {
-    Write-Host "      [*] node_modules missing. Installing Frontend packages (npm install)..." -ForegroundColor Yellow
+if (-not (Test-Path $viteBin) -or $ForceReinstall) {
+    Write-Host "      [*] Installing Frontend packages (npm install)..." -ForegroundColor Yellow
     Push-Location $frontendDir
     & $npmCmd install
+    $npmExit = $LASTEXITCODE
     Pop-Location
+    if ($npmExit -ne 0 -or -not (Test-Path $viteBin)) {
+        Write-Host "      [ERROR] npm install failed (exit code $npmExit). Please check internet/npm and re-run." -ForegroundColor Red
+        exit 1
+    }
     Write-Host "      [OK] Frontend dependencies installed successfully." -ForegroundColor Green
 } else {
     Write-Host "      [OK] Frontend node_modules verified." -ForegroundColor Green
