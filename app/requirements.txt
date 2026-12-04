@@ -2,8 +2,8 @@
 # Install with: pip install -r requirements.txt
 
 # Backend FastAPI & Platform Dependencies
-fastapi>=0.115.0,<1.0.0
-opentelemetry-api>=1.40.0,<2.0.0
+fastapi==0.165.1
+opentelemetry-api==1.45.1
 uvicorn[standard]>=0.30.0,<1.0.0
 pydantic-settings>=2.0.0,<3.0.0
 supabase>=2.0.0,<3.0.0

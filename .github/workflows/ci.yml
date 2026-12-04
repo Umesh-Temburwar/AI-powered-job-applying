@@ -24,6 +24,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --upgrade -r app/backend/requirements.txt -r app/backend/requirements-dev.txt
+      - name: Package & Telemetry Diagnostics
+        run: |
+          python -m pip show fastapi starlette opentelemetry-api pytest || true
+          python -c "import inspect, fastapi; from opentelemetry import _logs; from importlib.metadata import version; print('FastAPI:', fastapi.__version__, 'OTel:', version('opentelemetry-api'), 'get_logger:', inspect.signature(_logs.get_logger))"
       - name: Verify Dependency Compatibility
         run: |
           python -m pip check
