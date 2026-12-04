@@ -1,0 +1,22 @@
+experience_level:
+- 1
+- 2
+locations:
+- Remote, Pune, Bengaluru, Noida, Gurugram, Hyderabad
+- Remote
+output_filename:
+- D:\Projects\Naukri-autoapply-bot-main\platforms\linkedin\out.csv
+password: ''
+phone_number: '+919120438500'
+positions:
+- QA Automation Engineer
+- Guidewire Tester
+- QA Analyst
+- Automation Engineer
+profile_path: ''
+rate: 25
+salary: 450000
+uploads:
+  Resume: D:\Projects\Naukri-autoapply-bot-main\data\resumes\Rajan_Jaiswal Resume
+    .pdf
+username: ''

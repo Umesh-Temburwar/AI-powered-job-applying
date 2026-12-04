@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!app/.env.example
 backend/.env
 backend/.env.*
 !backend/.env.example
@@ -44,6 +45,7 @@ platforms/linkedin/config.yaml
 # Secure Local Data & User Artifacts
 data/
 !data/README.md
+!app/data/README.md
 
 # Resume and personal documents / temp user storage
 *.pdf

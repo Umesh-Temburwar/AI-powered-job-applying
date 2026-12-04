@@ -1,7 +1,8 @@
 @echo off
 chcp 65001 > nul
 title AI-powered-job-applying (2026 Edition)
-cd /d "%~dp0"
+set "APP_DIR=%~dp0app"
+cd /d "%APP_DIR%"
 
 cls
 echo ===============================================================================
@@ -18,8 +19,8 @@ if "%1"=="--reinstall" goto run_full_setup
 REM ===============================================================================
 REM 1. FAST-PATH VERIFICATION (For Existing Users - Runs in <0.2 seconds)
 REM ===============================================================================
-if exist "%~dp0.venv\Scripts\python.exe" if exist "%~dp0frontend\node_modules\.bin\vite.cmd" if exist "%~dp0.env" if exist "%~dp0backend\.env" if exist "%~dp0frontend\.env" if exist "%~dp0data\profile_data.json" (
-    "%~dp0.venv\Scripts\python.exe" -c "import uvicorn, fastapi, selenium, supabase, pypdf" >nul 2>nul && (
+if exist "%APP_DIR%\.venv\Scripts\python.exe" if exist "%APP_DIR%\frontend\node_modules\.bin\vite.cmd" if exist "%APP_DIR%\.env" if exist "%APP_DIR%\backend\.env" if exist "%APP_DIR%\frontend\.env" if exist "%APP_DIR%\data\profile_data.json" (
+    "%APP_DIR%\.venv\Scripts\python.exe" -c "import uvicorn, fastapi, selenium, supabase, pypdf" >nul 2>nul && (
         echo [INFO] Existing installation verified! Runtimes and packages intact.
         goto launch_servers
     )
@@ -31,7 +32,7 @@ REM ============================================================================
 :run_full_setup
 echo [ANALYSIS] Performing complete system environment and dependency analysis...
 echo.
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\setup_environment.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%APP_DIR%\scripts\setup_environment.ps1"
 if errorlevel 1 (
     echo.
     echo ===============================================================================
@@ -59,10 +60,10 @@ for /f "tokens=5" %%a in ('netstat -aon ^| findstr /r /c:":5173 .*LISTENING"') d
 )
 
 echo [1/3] Starting FastAPI Backend on http://127.0.0.1:8001 ...
-start "AI-powered-job-applying - FastAPI Backend (Port 8001)" cmd /k call "%~dp0scripts\start_backend.bat"
+start "AI-powered-job-applying - FastAPI Backend (Port 8001)" cmd /k call "%APP_DIR%\scripts\start_backend.bat"
 
 echo [2/3] Starting Vite React Frontend on http://localhost:5173 ...
-start "AI-powered-job-applying - React Frontend (Port 5173)" cmd /k call "%~dp0scripts\start_frontend.bat"
+start "AI-powered-job-applying - React Frontend (Port 5173)" cmd /k call "%APP_DIR%\scripts\start_frontend.bat"
 
 echo.
 echo [3/3] Initializing servers and waiting for ports 8001 and 5173...
@@ -112,7 +113,7 @@ if "%choice%"=="4" (
     echo [INFO] Terminating old backend on port 8001...
     for /f "tokens=5" %%a in ('netstat -aon ^| findstr /r /c:":8001 .*LISTENING"') do taskkill /F /T /PID %%a >nul 2>nul
     echo [INFO] Starting fresh FastAPI Backend on port 8001...
-    start "AI-powered-job-applying - FastAPI Backend (Port 8001)" cmd /k call "%~dp0scripts\start_backend.bat"
+    start "AI-powered-job-applying - FastAPI Backend (Port 8001)" cmd /k call "%APP_DIR%\scripts\start_backend.bat"
     timeout /t 2 >nul
     goto master_console_loop
 )
@@ -121,7 +122,7 @@ if "%choice%"=="5" (
     echo [INFO] Terminating old frontend on port 5173...
     for /f "tokens=5" %%a in ('netstat -aon ^| findstr /r /c:":5173 .*LISTENING"') do taskkill /F /T /PID %%a >nul 2>nul
     echo [INFO] Starting fresh React Frontend on port 5173...
-    start "AI-powered-job-applying - React Frontend (Port 5173)" cmd /k call "%~dp0scripts\start_frontend.bat"
+    start "AI-powered-job-applying - React Frontend (Port 5173)" cmd /k call "%APP_DIR%\scripts\start_frontend.bat"
     timeout /t 2 >nul
     goto master_console_loop
 )
@@ -139,10 +140,10 @@ goto master_console_loop
 :launch_cli
 shift
 echo [CLI MODE] Launching Universal Job Auto Apply CLI Bot...
-if exist "%~dp0.venv\Scripts\python.exe" (
-    "%~dp0.venv\Scripts\python.exe" Universal_Job_Auto_Apply.py %*
+if exist "%APP_DIR%\.venv\Scripts\python.exe" (
+    "%APP_DIR%\.venv\Scripts\python.exe" "%APP_DIR%\Universal_Job_Auto_Apply.py" %*
 ) else (
-    python Universal_Job_Auto_Apply.py %*
+    python "%APP_DIR%\Universal_Job_Auto_Apply.py" %*
 )
 pause
 exit /b %ERRORLEVEL%

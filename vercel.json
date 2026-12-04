@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm --prefix frontend ci --include=dev",
-  "buildCommand": "npm --prefix frontend run build",
-  "outputDirectory": "frontend/dist",
+  "installCommand": "npm --prefix app/frontend ci --include=dev",
+  "buildCommand": "npm --prefix app/frontend run build",
+  "outputDirectory": "app/frontend/dist",
   "framework": "vite",
   "rewrites": [
     {
