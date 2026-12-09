@@ -38,6 +38,15 @@ DOMAIN_CLUSTERS: dict[str, tuple[str, ...]] = {
     "finance_accounting": (
         "accountant", "chartered accountant", "tally", "gst", "bookkeeping", "audit",
     ),
+    "marketing_content": (
+        "digital marketing", "social media marketing", "content writer", "content writing",
+        "copywriter", "seo ", "sem ", "performance marketing", "brand manager",
+        "public relations", "telemarketing", "campus ambassador",
+    ),
+    "operations_backoffice": (
+        "back office", "data entry", "tele-calling", "delivery executive",
+        "warehouse", "store manager", "logistics", "collection executive",
+    ),
 }
 
 SENIOR_TITLE_MARKERS = (
@@ -71,7 +80,15 @@ def _detect_clusters(texts: list[str]) -> set[str]:
 
 
 def _tokenize(text: str) -> set[str]:
-    stop = {"and", "or", "the", "for", "with", "in", "at", "of", "to", "a", "an", "job", "jobs", "role"}
+    stop = {
+        "and", "or", "the", "for", "with", "in", "at", "of", "to", "a", "an",
+        "job", "jobs", "role", "roles", "full", "part", "time", "work", "from",
+        "home", "remote", "hybrid", "onsite", "intern", "internship", "fresher",
+        "freshers", "associate", "executive", "junior", "senior", "lead", "trainee",
+        "staff", "manager", "assistant", "specialist", "coordinator", "officer",
+        "india", "pune", "bangalore", "bengaluru", "mumbai", "delhi", "hyderabad",
+        "chennai", "noida", "gurgaon", "gurugram", "hiring", "urgent", "immediate",
+    }
     tokens = set(re.findall(r"[a-z0-9\+\#\.]+", text.lower()))
     return {t for t in tokens if len(t) >= 2 and t not in stop}
 
@@ -119,6 +136,12 @@ def is_role_and_filter_match(
 
     if "finance_accounting" in title_clusters and "finance_accounting" not in user_clusters and user_clusters:
         return False, f"Off-domain Finance/Accounting role '{title_clean}' excluded"
+
+    if "marketing_content" in title_clusters and "marketing_content" not in user_clusters and user_clusters:
+        return False, f"Off-domain Marketing/Content role '{title_clean}' excluded"
+
+    if "operations_backoffice" in title_clusters and "operations_backoffice" not in user_clusters and user_clusters:
+        return False, f"Off-domain Operations/Back-Office role '{title_clean}' excluded"
 
     if "tech_engineering" in title_clusters and "tech_engineering" not in user_clusters and "sales_bpo" in user_clusters:
         return False, f"Off-domain Engineering role '{title_clean}' excluded for Sales/Business targets"

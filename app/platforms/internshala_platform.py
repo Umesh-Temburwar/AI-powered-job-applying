@@ -182,8 +182,13 @@ def login_internshala(driver, email, password):
         return False
 
 
-def build_search_urls(keywords, location=""):
+def build_search_urls(keywords, location="", employment_types=None):
     target_locations = parse_target_locations(location)
+    emp_raw = employment_types if employment_types is not None else os.getenv("EMPLOYMENT_TYPES", "")
+    emp_list = [e.strip().lower() for e in str(emp_raw).split(",") if e.strip()]
+    want_internships = (not emp_list) or any("intern" in e for e in emp_list)
+    want_jobs = (not emp_list) or any(e in ("full_time", "full-time", "part_time", "contract", "job", "jobs") for e in emp_list)
+
     urls = []
     # Internshala supports categorized slugs
     slug_map = {
@@ -207,23 +212,38 @@ def build_search_urls(keywords, location=""):
                 matched = True
                 for l_slug in loc_slugs[:2]:
                     if l_slug == "work-from-home":
-                        urls.append(f"https://internshala.com/jobs/work-from-home-{slug}-jobs/")
-                        urls.append(f"https://internshala.com/internships/work-from-home-{slug}-internship/")
+                        if want_jobs:
+                            urls.append(f"https://internshala.com/jobs/work-from-home-{slug}-jobs/")
+                        if want_internships:
+                            urls.append(f"https://internshala.com/internships/work-from-home-{slug}-internship/")
                     elif l_slug:
-                        urls.append(f"https://internshala.com/jobs/{slug}-jobs-in-{l_slug}/")
-                        urls.append(f"https://internshala.com/internships/{slug}-internship-in-{l_slug}/")
+                        if want_jobs:
+                            urls.append(f"https://internshala.com/jobs/{slug}-jobs-in-{l_slug}/")
+                        if want_internships:
+                            urls.append(f"https://internshala.com/internships/{slug}-internship-in-{l_slug}/")
                     else:
-                        urls.append(f"https://internshala.com/jobs/{slug}-jobs/")
-                        urls.append(f"https://internshala.com/internships/{slug}-internship/")
+                        if want_jobs:
+                            urls.append(f"https://internshala.com/jobs/{slug}-jobs/")
+                        if want_internships:
+                            urls.append(f"https://internshala.com/internships/{slug}-internship/")
         if not matched:
             clean_kw = kw.replace(" ", "-").lower()
             for l_slug in loc_slugs[:2]:
                 if l_slug == "work-from-home":
-                    urls.append(f"https://internshala.com/jobs/work-from-home-keywords-{clean_kw}/")
+                    if want_jobs:
+                        urls.append(f"https://internshala.com/jobs/work-from-home-keywords-{clean_kw}/")
+                    if want_internships:
+                        urls.append(f"https://internshala.com/internships/work-from-home-keywords-{clean_kw}/")
                 elif l_slug:
-                    urls.append(f"https://internshala.com/jobs/keywords-{clean_kw}/?location={l_slug}")
+                    if want_jobs:
+                        urls.append(f"https://internshala.com/jobs/keywords-{clean_kw}/?location={l_slug}")
+                    if want_internships:
+                        urls.append(f"https://internshala.com/internships/keywords-{clean_kw}/?location={l_slug}")
                 else:
-                    urls.append(f"https://internshala.com/jobs/keywords-{clean_kw}/")
+                    if want_jobs:
+                        urls.append(f"https://internshala.com/jobs/keywords-{clean_kw}/")
+                    if want_internships:
+                        urls.append(f"https://internshala.com/internships/keywords-{clean_kw}/")
 
     return urls[:8]
 
@@ -302,17 +322,16 @@ def apply_on_internshala(driver, max_apps=25):
                             logger.info(f"📍 [LOCATION FILTER] Skipping Internshala card '{title_text}' @ '{comp_text}' (Location: '{card_loc}') - Out of target scope: {target_locations}")
                             continue
 
+                        if title_text:
+                            role_ok, role_reason = is_role_and_filter_match(title_text, target_keywords=keywords)
+                            if not role_ok:
+                                logger.info(f"🎯 [ROLE FILTER] Skipping Internshala search card '{title_text}' @ '{comp_text}': {role_reason}")
+                                continue
+
                         if href not in job_links:
                             job_links.append(href)
                     except Exception:
                         pass
-
-            if not job_links:
-                elems = driver.find_elements(By.CSS_SELECTOR, "a.job-title-href, a.view_detail_button")
-                for el in elems:
-                    href = el.get_attribute("href")
-                    if href and href not in job_links:
-                        job_links.append(href)
         except Exception:
             pass
 
@@ -333,7 +352,7 @@ def apply_on_internshala(driver, max_apps=25):
                 time.sleep(3)
 
                 # Extract role, company, location, salary for tracking
-                role_elem = driver.find_elements(By.CSS_SELECTOR, "h1, .heading_4_5, .profile, .job-title-href")
+                role_elem = driver.find_elements(By.CSS_SELECTOR, ".profile_on_detail_page, .heading_4_5.profile, h1.heading_4_5, .profile, .job-title-href, h1")
                 role_text = role_elem[0].text.strip() if role_elem else "Internshala Job"
                 comp_elem = driver.find_elements(By.CSS_SELECTOR, ".company_name, .link_display_like_text, p.company-name")
                 comp_text = comp_elem[0].text.strip() if comp_elem else "Employer"
