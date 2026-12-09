@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
 
-from core.supabase import get_supabase_client
+from core.supabase import get_supabase_client, get_user_supabase_client
 from schemas.application import ApplicationCreateRequest
 from services.application_service import application_service
 from services import preference_service, profile_service, resume_service
@@ -200,6 +200,7 @@ async def run_platform_automation_task(
     record: dict[str, Any],
     update_task_state: Callable[..., None],
     is_cancelled: Callable[[], bool],
+    access_token: Optional[str] = None,
 ) -> None:
     """Execute end-to-end real website automation across candidate's connected platforms."""
     payload = record.get("payload") or {}
@@ -252,11 +253,52 @@ async def run_platform_automation_task(
         logger.warning("Task %s rejected due to incomplete profile: %s", task_id, err_msg)
         return
 
-    # Extract target keywords & locations, cleanly handling comma-separated lists and strings
+    # Extract target keywords, locations & active filters from payload, preferences & uploaded resume
+    prefs = await preference_service.get_user_preferences(user_id)
+    user_sb = get_user_supabase_client(access_token) if access_token else get_supabase_client()
+    resume_skills: list[str] = list(profile.skills or [])
+    resume_local_path: Optional[str] = None
+    resume_headline: str = ""
+
+    if user_sb:
+        try:
+            r_res = (
+                user_sb.table("resumes")
+                .select("id, file_name, storage_path, parsed_data, is_default")
+                .eq("user_id", user_id)
+                .order("is_default", desc=True)
+                .order("created_at", desc=True)
+                .limit(1)
+                .execute()
+            )
+            if r_res.data:
+                r_row = r_res.data[0]
+                pdata = r_row.get("parsed_data") or {}
+                if isinstance(pdata, dict):
+                    for sk in pdata.get("skills") or []:
+                        if isinstance(sk, str) and sk.strip() and sk.strip() not in resume_skills:
+                            resume_skills.append(sk.strip())
+                    resume_headline = str(pdata.get("headline") or "").strip()
+                storage_path = r_row.get("storage_path")
+                file_name = r_row.get("file_name") or "resume.pdf"
+                if storage_path:
+                    safe_name = f"{user_id[:8]}_{os.path.basename(file_name)}"
+                    dest_dir = os.path.join(PROJECT_ROOT, "data", "resumes")
+                    os.makedirs(dest_dir, exist_ok=True)
+                    dest_path = os.path.join(dest_dir, safe_name)
+                    if not os.path.exists(dest_path):
+                        file_bytes = user_sb.storage.from_("resumes").download(storage_path)
+                        if file_bytes:
+                            with open(dest_path, "wb") as rf:
+                                rf.write(file_bytes)
+                    if os.path.exists(dest_path):
+                        resume_local_path = dest_path
+        except Exception as r_err:
+            logger.debug("Resume sync note in runner: %s", r_err)
+
     raw_keywords = payload.get("keywords")
     if not raw_keywords:
-        prefs = await preference_service.get_user_preferences(user_id)
-        raw_keywords = prefs.job_titles or [profile.headline or "Frontend Developer, Backend Developer"]
+        raw_keywords = prefs.job_titles or ([resume_headline] if resume_headline else None) or ([profile.headline] if profile.headline else None) or resume_skills[:5] or ["Full Stack Developer", "Software Engineer"]
 
     keywords: list[str] = []
     if isinstance(raw_keywords, str):
@@ -407,6 +449,18 @@ async def run_platform_automation_task(
             sub_env["KEYWORDS"] = ", ".join(keywords)
         if locations:
             sub_env["LOCATION"] = ", ".join(locations)
+        if resume_skills:
+            sub_env["USER_SKILLS"] = ", ".join(resume_skills[:25])
+        if getattr(prefs, "experience_level", None):
+            sub_env["EXPERIENCE_LEVEL"] = str(prefs.experience_level)
+        if getattr(prefs, "employment_types", None):
+            sub_env["EMPLOYMENT_TYPES"] = ", ".join(str(x) for x in prefs.employment_types)
+        if getattr(prefs, "min_salary", None):
+            sub_env["MIN_SALARY"] = str(prefs.min_salary)
+        if resume_local_path:
+            sub_env["RESUME_PATH"] = resume_local_path
+        if access_token:
+            sub_env["SUPABASE_USER_JWT"] = access_token
         sub_env["MAX_APPLICATIONS"] = str(max_apps_total)
         sub_env["CANDIDATE_USER_ID"] = str(user_id)
         names = (profile.full_name or "Umesh Temburwar").strip().split()

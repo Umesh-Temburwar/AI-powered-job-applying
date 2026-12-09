@@ -34,6 +34,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.edge.service import Service as EdgeService
 from selenium.webdriver.chrome.service import Service as ChromeService
 from platforms.location_matcher import is_location_match, parse_target_locations
+from platforms.role_matcher import is_role_and_filter_match
 from selenium.webdriver.firefox.service import Service as FirefoxService
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -514,11 +515,7 @@ def select_jobs_and_apply(driver):
             driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", card)
             time.sleep(0.5)
 
-            cb = card.find_element(By.CSS_SELECTOR, ".tuple-check-box i.naukicon, .tuple-check-box")
-            driver.execute_script("arguments[0].click();", cb)
-            selected += 1
-
-            # Extract accurate Role, Company, Location, Salary, URL
+            # Extract accurate Role, Company, Location, Salary, URL BEFORE clicking checkbox
             try:
                 title_elem = card.find_elements(By.CSS_SELECTOR, ".title.typ-16Bold, .title, [class*='title']")
                 title = title_elem[0].text.strip() if title_elem else "Software Developer"
@@ -542,6 +539,16 @@ def select_jobs_and_apply(driver):
             if not is_location_match(loc, target_locations):
                 logger.info(f"📍 [LOCATION FILTER] Skipping recommended vacancy '{title}' @ '{comp}' (Location: '{loc}') - Target: {target_locations}")
                 continue
+
+            # Strictly filter recommended jobs by candidate target roles, resume skills & filters
+            role_ok, role_reason = is_role_and_filter_match(title)
+            if not role_ok:
+                logger.info(f"🎯 [ROLE FILTER] Skipping recommended vacancy '{title}' @ '{comp}': {role_reason}")
+                continue
+
+            cb = card.find_element(By.CSS_SELECTOR, ".tuple-check-box i.naukicon, .tuple-check-box")
+            driver.execute_script("arguments[0].click();", cb)
+            selected += 1
 
             try:
                 sal_elem = card.find_elements(By.CSS_SELECTOR, ".sal-wrap, .sal, [class*='salary']")

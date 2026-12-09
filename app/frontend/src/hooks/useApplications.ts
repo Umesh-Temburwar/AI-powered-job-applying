@@ -12,6 +12,7 @@ import {
   type BackendActivityItem,
 } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 
 export interface ApplicationFilterParams {
   status?: string;
@@ -148,6 +149,41 @@ export function useApplications(initialParams?: ApplicationFilterParams) {
         setTotalPages(res.total_pages);
       }
     } catch (err) {
+      if (isSupabaseConfigured && userId) {
+        try {
+          let sbQuery = supabase
+            .from('applications')
+            .select('*', { count: 'exact' })
+            .eq('user_id', userId);
+          if (filters.status && filters.status.toLowerCase() !== 'all') {
+            sbQuery = sbQuery.ilike('status', filters.status);
+          }
+          if (filters.platform && filters.platform.toLowerCase() !== 'all') {
+            sbQuery = sbQuery.ilike('platform', `%${filters.platform}%`);
+          }
+          if (filters.query) {
+            sbQuery = sbQuery.or(`job_title.ilike.%${filters.query}%,company.ilike.%${filters.query}%`);
+          }
+          const from = (page - 1) * pageSize;
+          const { data: sbRows, count: sbCount, error: sbErr } = await sbQuery
+            .order('applied_at', { ascending: false })
+            .range(from, from + pageSize - 1);
+
+          if (!sbErr && sbRows) {
+            const mapped = sbRows.map((r) => mapBackendToApplication(r as BackendApplicationItem));
+            const totalCount = sbCount ?? mapped.length;
+            if (isMountedRef.current && typeof window !== 'undefined') {
+              setApplications(mapped);
+              setTotal(totalCount);
+              setTotalPages(totalCount > 0 ? Math.ceil(totalCount / pageSize) : 1);
+              setError(null);
+            }
+            return;
+          }
+        } catch {
+          // Fall through to error state
+        }
+      }
       if (isMountedRef.current && typeof window !== 'undefined') {
         setError(err instanceof Error ? err.message : 'Failed to fetch applications');
         if (!userCached) {

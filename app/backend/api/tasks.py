@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 
 from core.auth import AuthenticatedUser, get_current_user
 from schemas.tasks import (
@@ -27,6 +27,7 @@ router = APIRouter(prefix="/tasks", tags=["Tasks"])
     summary="Enqueue an automation task",
 )
 async def create_task(
+    http_request: Request,
     request: TaskCreateRequest,
     current_user: Annotated[AuthenticatedUser, Depends(get_current_user)],
 ) -> TaskResponse:
@@ -35,7 +36,9 @@ async def create_task(
     The user ID is extracted strictly from the verified JWT access token.
     Active duplicate tasks are rejected unless explicitly forced.
     """
-    return await enqueue_task(user_id=current_user.id, request=request)
+    auth_header = http_request.headers.get("authorization", "")
+    token = auth_header.split(" ", 1)[1].strip() if auth_header.lower().startswith("bearer ") else None
+    return await enqueue_task(user_id=current_user.id, request=request, access_token=token)
 
 
 @router.get(

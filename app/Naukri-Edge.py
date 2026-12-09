@@ -31,6 +31,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException, WebDriverException
 from bs4 import BeautifulSoup
 from platforms.location_matcher import is_location_match, parse_target_locations, get_location_search_slugs
+from platforms.role_matcher import is_role_and_filter_match
 
 # Try to use webdriver-manager for automatic driver management
 try:
@@ -528,6 +529,12 @@ def collect_job_links_from_tab(driver, window_handle):
                 target_locations = parse_target_locations(LOCATION)
                 if not is_location_match(location, target_locations):
                     logger.info(f"📍 [LOCATION FILTER] Skipping Naukri vacancy '{role}' @ '{company}' (Location: '{location}') - Target: {target_locations}")
+                    continue
+
+                # Strictly check role, resume skills & active filters (blocks off-domain promoted Sales/BPO cards)
+                role_ok, role_reason = is_role_and_filter_match(role, target_keywords=KEYWORDS)
+                if not role_ok:
+                    logger.info(f"🎯 [ROLE FILTER] Skipping Naukri vacancy '{role}' @ '{company}': {role_reason}")
                     continue
 
                 sal_elem = (

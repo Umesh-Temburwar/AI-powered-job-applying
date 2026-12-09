@@ -22,33 +22,45 @@ _default_user_id = None
 
 
 def get_supabase_client():
-    """Get or initialize cached Supabase client from environment variables."""
+    """Get or initialize cached Supabase client from environment variables (or user JWT)."""
     global _supabase_client
     if _supabase_client is not None:
         return _supabase_client
 
     # Check env vars
     url = os.getenv("SUPABASE_URL")
-    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+    anon_key = os.getenv("SUPABASE_ANON_KEY")
+    user_jwt = os.getenv("SUPABASE_USER_JWT")
 
     # If missing, try loading from .env
-    if not url or not key:
+    if not url or (not service_key and not anon_key):
         env_path = os.path.join(BASE_DIR, ".env")
         if os.path.exists(env_path):
             try:
                 from dotenv import load_dotenv
                 load_dotenv(env_path)
                 url = os.getenv("SUPABASE_URL")
-                key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+                service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+                anon_key = os.getenv("SUPABASE_ANON_KEY")
             except Exception:
                 pass
 
+    key = service_key or anon_key
     if not url or not key:
         return None
 
     try:
         from supabase import create_client
-        _supabase_client = create_client(url, key)
+        if not service_key and user_jwt:
+            from supabase.lib.client_options import ClientOptions
+            _supabase_client = create_client(
+                url,
+                key,
+                options=ClientOptions(headers={"Authorization": f"Bearer {user_jwt}"}),
+            )
+        else:
+            _supabase_client = create_client(url, key)
         return _supabase_client
     except Exception as e:
         logger.debug(f"Supabase init notice: {e}")

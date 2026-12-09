@@ -22,6 +22,7 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException,
 
 from platforms.browser_manager import create_driver, human_delay, safe_click
 from platforms.tracker_db import has_applied, record_application
+from platforms.role_matcher import is_role_and_filter_match
 from platforms.notifier import notify_application_success
 from platforms.ai_engine import qa_engine
 from platforms.location_matcher import is_location_match, parse_target_locations, get_location_search_slugs
@@ -349,6 +350,12 @@ def apply_on_internshala(driver, max_apps=25):
                 # Strictly check location match on detail page
                 if not is_location_match(loc_text, target_locations):
                     logger.info(f"📍 [LOCATION FILTER] Position '{role_text}' @ {comp_text} location '{loc_text}' does not match target locations {target_locations}. Skipping.")
+                    continue
+
+                # Strictly check role & resume match on detail page
+                role_ok, role_reason = is_role_and_filter_match(role_text, target_keywords=keywords)
+                if not role_ok:
+                    logger.info(f"🎯 [ROLE FILTER] Skipping Internshala position '{role_text}' @ {comp_text}: {role_reason}")
                     continue
 
                 # Safe Dry-Run Simulation

@@ -1,5 +1,5 @@
 from typing import Annotated, Optional
-from fastapi import APIRouter, Depends, Query, HTTPException, Response
+from fastapi import APIRouter, Depends, Query, HTTPException, Request, Response
 from core.auth import AuthenticatedUser, get_current_user
 from schemas.application import (
     ApplicationCreateRequest,
@@ -11,8 +11,16 @@ from services.application_service import application_service
 router = APIRouter(prefix="/applications", tags=["Applications"])
 
 
+def _extract_bearer(request: Request) -> Optional[str]:
+    auth = request.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        return auth.split(" ", 1)[1].strip() or None
+    return None
+
+
 @router.get("", response_model=ApplicationListResponse, summary="List User Applications")
 def list_applications(
+    request: Request,
     current_user: Annotated[AuthenticatedUser, Depends(get_current_user)],
     status: Optional[str] = Query(None, description="Filter by status (applied, interview, etc.)"),
     platform: Optional[str] = Query(None, description="Filter by platform"),
@@ -30,22 +38,29 @@ def list_applications(
         query=query,
         page=page,
         page_size=page_size,
+        access_token=_extract_bearer(request),
     )
 
 
 @router.post("", response_model=ApplicationResponse, status_code=201, summary="Record Application")
 def create_application(
+    request: Request,
     req: ApplicationCreateRequest,
     current_user: Annotated[AuthenticatedUser, Depends(get_current_user)],
 ) -> ApplicationResponse:
     """
     Record a new job application under the authenticated candidate's profile.
     """
-    return application_service.create_application(user_id=current_user.id, req=req)
+    return application_service.create_application(
+        user_id=current_user.id,
+        req=req,
+        access_token=_extract_bearer(request),
+    )
 
 
 @router.delete("/{application_id}", summary="Delete Application Record")
 def delete_application(
+    request: Request,
     application_id: str,
     current_user: Annotated[AuthenticatedUser, Depends(get_current_user)],
 ):
@@ -53,7 +68,9 @@ def delete_application(
     Remove an application record belonging to the authenticated candidate.
     """
     success = application_service.delete_application(
-        user_id=current_user.id, application_id=application_id
+        user_id=current_user.id,
+        application_id=application_id,
+        access_token=_extract_bearer(request),
     )
     if not success:
         raise HTTPException(status_code=404, detail="Application record not found or unauthorized.")

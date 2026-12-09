@@ -19,7 +19,7 @@ from schemas.application import ApplicationCreateRequest
 from services.application_service import application_service
 from services.platform_automation.runner import run_platform_automation_task
 
-from core.supabase import get_supabase_client
+from core.supabase import get_supabase_client, get_user_supabase_client
 
 logger = logging.getLogger("tasks")
 
@@ -37,9 +37,9 @@ def _prune_memory_tasks() -> None:
             _MEMORY_TASKS.pop(k, None)
 
 
-def _get_supabase_client():
-    """Return shared singleton authenticated Supabase client with connection reuse."""
-    return get_supabase_client()
+def _get_supabase_client(access_token: str | None = None):
+    """Return shared singleton or user-scoped authenticated Supabase client."""
+    return get_user_supabase_client(access_token) if access_token else get_supabase_client()
 
 
 def _is_test_mock_user(user_id: str) -> bool:
@@ -80,7 +80,13 @@ def _format_task_dict(row: dict[str, Any]) -> TaskResponse:
     )
 
 
-async def _execute_task_pipeline(task_id: str, user_id: str, record: dict[str, Any], client) -> None:
+async def _execute_task_pipeline(
+    task_id: str,
+    user_id: str,
+    record: dict[str, Any],
+    client,
+    access_token: str | None = None,
+) -> None:
     """Asynchronous background pipeline for processing automation tasks.
     
     Cooperatively transitions:
@@ -133,12 +139,17 @@ async def _execute_task_pipeline(task_id: str, user_id: str, record: dict[str, A
                 record=record,
                 update_task_state=update_task_state,
                 is_cancelled=is_cancelled,
+                access_token=access_token,
             )
     finally:
         _RUNNING_ASYNC_TASKS.pop(task_id, None)
 
 
-async def enqueue_task(user_id: str, request: TaskCreateRequest) -> TaskResponse:
+async def enqueue_task(
+    user_id: str,
+    request: TaskCreateRequest,
+    access_token: str | None = None,
+) -> TaskResponse:
     """Enqueue a new automation task.
     
     Prevents duplicate active tasks for the same user unless forced.
@@ -147,7 +158,7 @@ async def enqueue_task(user_id: str, request: TaskCreateRequest) -> TaskResponse
     settings = get_settings()
     is_mock_user = _is_test_mock_user(user_id)
 
-    client = _get_supabase_client() if not is_mock_user else None
+    client = _get_supabase_client(access_token) if not is_mock_user else None
 
     # 1. Duplicate check: verify no active task is running or queued
     if not request.force:
@@ -252,7 +263,7 @@ async def enqueue_task(user_id: str, request: TaskCreateRequest) -> TaskResponse
                     detail="Database failed to insert new task.",
                 )
             if not is_mock_user:
-                task_runner = asyncio.create_task(_execute_task_pipeline(task_id, user_id, record, client))
+                task_runner = asyncio.create_task(_execute_task_pipeline(task_id, user_id, record, client, access_token))
                 _RUNNING_ASYNC_TASKS[task_id] = task_runner
             return _format_task_dict(res.data[0])
         except HTTPException:
@@ -262,7 +273,7 @@ async def enqueue_task(user_id: str, request: TaskCreateRequest) -> TaskResponse
             _MEMORY_TASKS[task_id] = record
             _prune_memory_tasks()
             if not is_mock_user:
-                task_runner = asyncio.create_task(_execute_task_pipeline(task_id, user_id, record, None))
+                task_runner = asyncio.create_task(_execute_task_pipeline(task_id, user_id, record, None, access_token))
                 _RUNNING_ASYNC_TASKS[task_id] = task_runner
             return _format_task_dict(record)
 
@@ -270,7 +281,7 @@ async def enqueue_task(user_id: str, request: TaskCreateRequest) -> TaskResponse
     _MEMORY_TASKS[task_id] = record
     _prune_memory_tasks()
     if not is_mock_user:
-        task_runner = asyncio.create_task(_execute_task_pipeline(task_id, user_id, record, None))
+        task_runner = asyncio.create_task(_execute_task_pipeline(task_id, user_id, record, None, access_token))
         _RUNNING_ASYNC_TASKS[task_id] = task_runner
     return _format_task_dict(record)
 

@@ -22,6 +22,7 @@ from selenium.common.exceptions import TimeoutException, NoSuchElementException,
 
 from platforms.browser_manager import create_driver, human_delay, safe_click
 from platforms.tracker_db import has_applied, record_application
+from platforms.role_matcher import is_role_and_filter_match
 from platforms.notifier import notify_application_success
 from platforms.ai_engine import qa_engine
 from platforms.location_matcher import is_location_match, parse_target_locations
@@ -221,6 +222,12 @@ def apply_on_indeed(driver, max_apps=25):
                         # check if easily apply exists in card text
                         if "easily apply" in card.text.lower() or "apply now" in card.text.lower():
                             link_elem = card.find_element(By.CSS_SELECTOR, "a.jcs-JobTitle, h2.jobTitle a")
+                            card_title = link_elem.text.strip()
+                            if card_title:
+                                role_ok, role_reason = is_role_and_filter_match(card_title, target_keywords=keywords)
+                                if not role_ok:
+                                    logger.info(f"🎯 [ROLE FILTER] Skipping Indeed card '{card_title}': {role_reason}")
+                                    continue
                             href = link_elem.get_attribute("href")
                             if href and href not in job_links:
                                 job_links.append(href)

@@ -5,7 +5,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional, Tuple, Dict, Any
 
-from core.supabase import get_supabase_client
+from core.config import get_settings
+from core.supabase import get_supabase_client, get_user_supabase_client
 from schemas.application import (
     ApplicationCreateRequest,
     ApplicationResponse,
@@ -49,6 +50,9 @@ class ApplicationService:
     def __init__(self):
         self.supabase = get_supabase_client()
 
+    def _client(self, access_token: Optional[str] = None):
+        return get_user_supabase_client(access_token) if access_token else self.supabase
+
     def get_applications(
         self,
         user_id: str,
@@ -57,14 +61,16 @@ class ApplicationService:
         query: Optional[str] = None,
         page: int = 1,
         page_size: int = 10,
+        access_token: Optional[str] = None,
     ) -> ApplicationListResponse:
         page = max(1, page)
         page_size = max(1, min(5000, page_size))
+        sb_client = self._client(access_token)
 
-        if self.supabase:
+        if sb_client:
             try:
                 sb_query = (
-                    self.supabase.table("applications")
+                    sb_client.table("applications")
                     .select("*", count="exact")
                     .eq("user_id", user_id)
                 )
@@ -89,21 +95,48 @@ class ApplicationService:
                 )
 
                 items = [_map_row_to_application(r) for r in (res.data or [])]
-                total = res.count or 0
-                total_pages = math.ceil(total / page_size) if total > 0 else 0
-
-                return ApplicationListResponse(
-                    items=items,
-                    total=total,
-                    page=page,
-                    page_size=page_size,
-                    total_pages=total_pages,
-                )
+                total = res.count or len(items)
+                if total > 0:
+                    total_pages = math.ceil(total / page_size)
+                    return ApplicationListResponse(
+                        items=items,
+                        total=total,
+                        page=page,
+                        page_size=page_size,
+                        total_pages=total_pages,
+                    )
             except Exception:
                 pass
 
-        # Fallback to isolated user memory store
-        user_apps = _MEMORY_APPLICATIONS.get(user_id, [])
+        # Fallback to isolated user memory store (+ local SQLite tracker in non-test local mode)
+        user_apps = list(_MEMORY_APPLICATIONS.get(user_id, []))
+        if not user_apps and get_settings().ENVIRONMENT != "test" and not str(user_id).startswith("usr_"):
+            try:
+                from platforms.tracker_db import get_recent_applications
+                local_rows = get_recent_applications(limit=200)
+                for r in local_rows:
+                    raw_status = str(r.get("status") or "applied").lower()
+                    norm_status = "saved" if "dry" in raw_status else (
+                        raw_status if raw_status in ("applied", "review_needed", "interview", "rejected", "saved", "failed", "under_review") else "applied"
+                    )
+                    user_apps.append({
+                        "id": f"local-{r.get('id')}",
+                        "user_id": user_id,
+                        "task_id": None,
+                        "job_title": r.get("job_title") or "Job Application",
+                        "company": r.get("company") or "Employer",
+                        "job_url": r.get("url") or "",
+                        "platform": r.get("platform") or "Naukri",
+                        "status": norm_status,
+                        "location": r.get("location"),
+                        "salary": r.get("salary"),
+                        "notes": None,
+                        "applied_at": r.get("applied_date"),
+                        "created_at": r.get("applied_date") or datetime.now(timezone.utc).isoformat(),
+                        "updated_at": r.get("applied_date") or datetime.now(timezone.utc).isoformat(),
+                    })
+            except Exception:
+                pass
         filtered = user_apps
         if status and status.lower() != "all":
             filtered = [a for a in filtered if a.get("status") == status]
@@ -156,7 +189,7 @@ class ApplicationService:
         return {a.get("job_url") for a in user_apps[:limit] if a.get("job_url")}
 
     def create_application(
-        self, user_id: str, req: ApplicationCreateRequest
+        self, user_id: str, req: ApplicationCreateRequest, access_token: Optional[str] = None
     ) -> ApplicationResponse:
         now_iso = datetime.now(timezone.utc).isoformat()
         app_id = str(uuid.uuid4())
@@ -178,14 +211,15 @@ class ApplicationService:
             "updated_at": now_iso,
         }
 
-        if self.supabase:
+        sb_client = self._client(access_token)
+        if sb_client:
             try:
-                res = self.supabase.table("applications").upsert(row, on_conflict="user_id,job_url").execute()
+                res = sb_client.table("applications").upsert(row, on_conflict="user_id,job_url").execute()
                 if res.data and len(res.data) > 0:
                     return _map_row_to_application(res.data[0])
             except Exception:
                 try:
-                    res = self.supabase.table("applications").insert(row).execute()
+                    res = sb_client.table("applications").insert(row).execute()
                     if res.data and len(res.data) > 0:
                         return _map_row_to_application(res.data[0])
                 except Exception:
@@ -197,11 +231,14 @@ class ApplicationService:
         _MEMORY_APPLICATIONS[user_id].insert(0, row)
         return _map_row_to_application(row)
 
-    def delete_application(self, user_id: str, application_id: str) -> bool:
-        if self.supabase:
+    def delete_application(
+        self, user_id: str, application_id: str, access_token: Optional[str] = None
+    ) -> bool:
+        sb_client = self._client(access_token)
+        if sb_client:
             try:
                 res = (
-                    self.supabase.table("applications")
+                    sb_client.table("applications")
                     .delete()
                     .eq("id", application_id)
                     .eq("user_id", user_id)
